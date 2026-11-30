@@ -1,0 +1,226 @@
+{
+  "cells": [
+    {
+      "K": 4,
+      "acc": 0.291259765625,
+      "n_queries": 4096,
+      "random_choice_1_over_K": 0.25,
+      "regime": "far"
+    },
+    {
+      "K": 4,
+      "acc": 0.28515625,
+      "n_queries": 4096,
+      "random_choice_1_over_K": 0.25,
+      "regime": "mixed"
+    },
+    {
+      "K": 4,
+      "acc": 0.29931640625,
+      "n_queries": 4096,
+      "random_choice_1_over_K": 0.25,
+      "regime": "near"
+    },
+    {
+      "K": 8,
+      "acc": 0.141357421875,
+      "n_queries": 8192,
+      "random_choice_1_over_K": 0.125,
+      "regime": "far"
+    },
+    {
+      "K": 8,
+      "acc": 0.1424560546875,
+      "n_queries": 8192,
+      "random_choice_1_over_K": 0.125,
+      "regime": "mixed"
+    },
+    {
+      "K": 8,
+      "acc": 0.13720703125,
+      "n_queries": 8192,
+      "random_choice_1_over_K": 0.125,
+      "regime": "near"
+    },
+    {
+      "K": 16,
+      "acc": 0.0682373046875,
+      "n_queries": 16384,
+      "random_choice_1_over_K": 0.0625,
+      "regime": "far"
+    },
+    {
+      "K": 16,
+      "acc": 0.0697021484375,
+      "n_queries": 16384,
+      "random_choice_1_over_K": 0.0625,
+      "regime": "mixed"
+    },
+    {
+      "K": 16,
+      "acc": 0.0692138671875,
+      "n_queries": 16384,
+      "random_choice_1_over_K": 0.0625,
+      "regime": "near"
+    }
+  ],
+  "checkpoint": "checkpoints/task2b/localdil_mixed_K4/seed6305.pt",
+  "distance_bins": [
+    {
+      "K": 4,
+      "acc": 0.291259765625,
+      "bin": "[128,256)",
+      "n_queries": 4096,
+      "regime": "far"
+    },
+    {
+      "K": 4,
+      "acc": 0.2958057395143488,
+      "bin": "[0,32)",
+      "n_queries": 453,
+      "regime": "mixed"
+    },
+    {
+      "K": 4,
+      "acc": 0.28328474246841595,
+      "bin": "[128,256)",
+      "n_queries": 2058,
+      "regime": "mixed"
+    },
+    {
+      "K": 4,
+      "acc": 0.2899628252788104,
+      "bin": "[32,64)",
+      "n_queries": 538,
+      "regime": "mixed"
+    },
+    {
+      "K": 4,
+      "acc": 0.2817574021012416,
+      "bin": "[64,128)",
+      "n_queries": 1047,
+      "regime": "mixed"
+    },
+    {
+      "K": 4,
+      "acc": 0.29372937293729373,
+      "bin": "[0,32)",
+      "n_queries": 1818,
+      "regime": "near"
+    },
+    {
+      "K": 4,
+      "acc": 0.3037752414398595,
+      "bin": "[32,64)",
+      "n_queries": 2278,
+      "regime": "near"
+    },
+    {
+      "K": 8,
+      "acc": 0.141357421875,
+      "bin": "[128,256)",
+      "n_queries": 8192,
+      "regime": "far"
+    },
+    {
+      "K": 8,
+      "acc": 0.11873350923482849,
+      "bin": "[0,32)",
+      "n_queries": 758,
+      "regime": "mixed"
+    },
+    {
+      "K": 8,
+      "acc": 0.15065821550463188,
+      "bin": "[128,256)",
+      "n_queries": 4102,
+      "regime": "mixed"
+    },
+    {
+      "K": 8,
+      "acc": 0.14600550964187328,
+      "bin": "[32,64)",
+      "n_queries": 1089,
+      "regime": "mixed"
+    },
+    {
+      "K": 8,
+      "acc": 0.13374944271065536,
+      "bin": "[64,128)",
+      "n_queries": 2243,
+      "regime": "mixed"
+    },
+    {
+      "K": 8,
+      "acc": 0.12197336561743341,
+      "bin": "[0,32)",
+      "n_queries": 3304,
+      "regime": "near"
+    },
+    {
+      "K": 8,
+      "acc": 0.14750409165302783,
+      "bin": "[32,64)",
+      "n_queries": 4888,
+      "regime": "near"
+    },
+    {
+      "K": 16,
+      "acc": 0.0682373046875,
+      "bin": "[128,256)",
+      "n_queries": 16384,
+      "regime": "far"
+    },
+    {
+      "K": 16,
+      "acc": 0.01042654028436019,
+      "bin": "[0,32)",
+      "n_queries": 1055,
+      "regime": "mixed"
+    },
+    {
+      "K": 16,
+      "acc": 0.07189701238766091,
+      "bin": "[128,256)",
+      "n_queries": 8234,
+      "regime": "mixed"
+    },
+    {
+      "K": 16,
+      "acc": 0.07653061224489796,
+      "bin": "[32,64)",
+      "n_queries": 2352,
+      "regime": "mixed"
+    },
+    {
+      "K": 16,
+      "acc": 0.07569049125026354,
+      "bin": "[64,128)",
+      "n_queries": 4743,
+      "regime": "mixed"
+    },
+    {
+      "K": 16,
+      "acc": 0.016639704183036747,
+      "bin": "[0,32)",
+      "n_queries": 4327,
+      "regime": "near"
+    },
+    {
+      "K": 16,
+      "acc": 0.08808161234137846,
+      "bin": "[32,64)",
+      "n_queries": 12057,
+      "regime": "near"
+    }
+  ],
+  "label_chance": 0.015625,
+  "overall": {
+    "acc": 0.12125651041666667,
+    "loss": 4.418989459673564,
+    "n_queries": 86016
+  },
+  "peak_allocated_MiB": 960.25341796875,
+  "train_seconds": 74.16898834800031,
+  "trained_K": 4
+}

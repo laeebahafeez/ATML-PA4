@@ -1,0 +1,15 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 Markov $\chi^2$ goodness-of-fit tests on a three-symbol target/draft pair (plus a start state that is never emitted), 100{,}000 fixed-seed length-3 sequences each. Source: \texttt{results/task3/markov\_chi2.json}.}
+\label{tab:a_t3chi}
+\scriptsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Sampler & $\gamma$ & samples & $\chi^2$ & df & $p$ & min.\ expected \\
+\midrule
+correct sampler & 2 & 100,000 & 26.1 & 26 & 0.458 & 600 \\
+correct sampler & 4 & 100,000 & 24.4 & 26 & 0.554 & 600 \\
+negative control (resample from $p$) & 2 & 100,000 & 20670.1 & 26 & 0 & 600 \\
+\bottomrule
+\end{tabular}
+\end{table}

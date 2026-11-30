@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2C aligned generations on a fixed set of six prompts (one per length $\times$ evidence position, first case with two distractors; chosen by ID before inspecting outputs). Evidence span: token positions of the gold record. Cells: extracted answer (\checkmark = exact match) and, for policies that select FP16 positions, the fraction of evidence tokens kept, averaged over layers and KV heads. Per-head kept-position masks are stored in the source file. Source: \texttt{results/task2c/c\_examples.jsonl}.}
+\label{tab:a_t2cex}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllllllll}
+\toprule
+Prompt & $L$ & evidence & gold & FP16 & Sink+rec. & Q-aware & INT4 tok. & INT4 ch-K & Hybrid \\
+\midrule
+KV-2048-end-2-00 & 2628 & 2360--2385 & 99331 & 99331\checkmark & 99331\checkmark {\scriptsize ev 1.00} & 99331\checkmark {\scriptsize ev 0.98} & 8845 warehouse & 99331\checkmark & 99331\checkmark {\scriptsize ev 0.94} \\
+KV-2048-middle-2-00 & 2635 & 1282--1308 & 49115 & 49115\checkmark & 12345 {\scriptsize ev 0.00} & 49115\checkmark {\scriptsize ev 0.91} & river river & 49115\checkmark & 49115\checkmark {\scriptsize ev 0.83} \\
+KV-2048-start-2-00 & 2639 & 241--267 & 68251 & 68251\checkmark & 12345 {\scriptsize ev 0.00} & 68251\checkmark {\scriptsize ev 0.91} & warehouse river & 68251\checkmark & 68251\checkmark {\scriptsize ev 0.85} \\
+KV-4096-end-2-00 & 5217 & 4707--4732 & 26084 & 26084\checkmark & 26084\checkmark {\scriptsize ev 1.00} & 26084\checkmark {\scriptsize ev 0.98} & warehouse wareh... & 26084\checkmark & 26084\checkmark {\scriptsize ev 0.95} \\
+KV-4096-middle-2-00 & 5234 & 2520--2546 & 89891 & 89891\checkmark & 12345 {\scriptsize ev 0.00} & 89891\checkmark {\scriptsize ev 0.95} & warehouse wareh... & 89891\checkmark & 89891\checkmark {\scriptsize ev 0.91} \\
+KV-4096-start-2-00 & 5214 & 435--461 & 17679 & 17679\checkmark & 12345 {\scriptsize ev 0.00} & 17679\checkmark {\scriptsize ev 0.91} & river river & 17679\checkmark & 17679\checkmark {\scriptsize ev 0.85} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

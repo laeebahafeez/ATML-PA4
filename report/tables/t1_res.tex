@@ -1,0 +1,14 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1 measured latency on the T4 (ms, CUDA-synchronized, 2 warm-up + 5 timed repetitions, batch 1). No sparse or low-bit kernel is available, so every compressed model executes as dense FP16; the pruned model is shown as the representative measurement. Source: \texttt{results/task1/resources.json}.}
+\label{tab:a_t1res}
+\scriptsize
+\begin{tabular}{lrrrrrr}
+\toprule
+Execution & prefill 512 & prefill 2048 & decode 64 tok & ms/tok & peak MiB & reps \\
+\midrule
+Dense FP16 baseline & 116.9 & 754.1 & 2,353 & 36.7 & 3,610 & 5 \\
+Magnitude 50\% (zeros, dense kernels) & 122.0 & 781.4 & 2,288 & 35.8 & 3,610 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1 qualitative HellaSwag cases (validation, rev.\ 218ec52e). Selection rule fixed in advance: the first item in manifest order satisfying each pattern at 50\% sparsity / INT3. Cells: acc\_norm prediction (\checkmark = correct) and, in brackets, the gold ending's length-normalized log-likelihood. Source: \texttt{results/task1/*/hellaswag.jsonl.gz}.}
+\label{tab:a_t1qual}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{rlp{6.2cm}llllll}
+\toprule
+\# & Pattern & Context and gold ending & FP16 & Mag.\,50 & Wanda\,50 & P3\,50 & AWQ\,3 & Q3\,3 \\
+\midrule
+24 & FP16, Wanda, P3 right; magnitude wrong & Two men are on a platform, fencing. they \textit{Gold A: jab at each other with their swords.} & A\checkmark {\scriptsize(-0.42)} & C {\scriptsize(-0.94)} & A\checkmark {\scriptsize(-0.48)} & A\checkmark {\scriptsize(-0.49)} & A\checkmark {\scriptsize(-0.48)} & A\checkmark {\scriptsize(-0.50)} \\
+3 & P2 right, P3 wrong & He then takes the knife and sharpens it against the wood piece. He then notices a little bla... \textit{Gold C: then escapes and jumps away.} & B {\scriptsize(-0.63)} & B {\scriptsize(-1.13)} & C\checkmark {\scriptsize(-0.60)} & B {\scriptsize(-0.65)} & B {\scriptsize(-0.66)} & B {\scriptsize(-0.74)} \\
+176 & P3 right, P2 wrong & There's a statue of jesus christ right behind them. After the man stops playing the violin,... \textit{Gold A: are a few people seated in the front row, watching the wo...} & A\checkmark {\scriptsize(-0.41)} & C {\scriptsize(-0.73)} & C {\scriptsize(-0.49)} & A\checkmark {\scriptsize(-0.48)} & A\checkmark {\scriptsize(-0.51)} & A\checkmark {\scriptsize(-0.47)} \\
+6 & Q2-INT3 right, Q3-INT3 wrong & The family enjoys eating the desert together. The people in the restaurant laugh at the man... \textit{Gold D: gets up and walks away to the other room.} & D\checkmark {\scriptsize(-0.51)} & D\checkmark {\scriptsize(-0.89)} & D\checkmark {\scriptsize(-0.60)} & D\checkmark {\scriptsize(-0.61)} & D\checkmark {\scriptsize(-0.56)} & A {\scriptsize(-0.62)} \\
+1 & every model wrong & A cartoon animation video is shown with people wandering around and rockets being shot. two men \textit{Gold A: fight robots of evil and ends with a to be continued.} & C {\scriptsize(-1.08)} & C {\scriptsize(-1.33)} & C {\scriptsize(-1.10)} & C {\scriptsize(-1.10)} & C {\scriptsize(-1.14)} & D {\scriptsize(-1.04)} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

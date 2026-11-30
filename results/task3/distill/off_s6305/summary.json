@@ -1,0 +1,36 @@
+{
+  "backbone_params": 494032768,
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-26T20:50:11Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "lora_params": 1081344,
+  "method": "off",
+  "peak_allocated_MiB": 5421.8759765625,
+  "presentations": 840,
+  "seed": 6305,
+  "skipped_updates": 0,
+  "teacher_scored_tokens": {
+    "math": 30000,
+    "short": 10000
+  },
+  "times_s": {
+    "optimizer_s": 3.595387266997932,
+    "student_fwd_bwd_s": 141.8649312199932,
+    "student_rollout_s": 0.0,
+    "teacher_collection_s": 1409.6662479449997,
+    "teacher_scoring_s": 41.51342565100731,
+    "train_total_s": 190.28680878700015
+  },
+  "total_params_incl_lora": 495114112,
+  "updates": 157
+}

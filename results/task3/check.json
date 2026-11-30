@@ -1,0 +1,39 @@
+{
+  "crop_refeed_max_abs_prob_diff": 0.0016427934169769287,
+  "draft_eos_ids": [
+    151643,
+    151645
+  ],
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-26T19:44:45Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "eos_ids": [
+    151643,
+    151645
+  ],
+  "gamma1": {
+    "proposed": 13,
+    "rounds": 13,
+    "termination": "length",
+    "tokens": 24
+  },
+  "identical_draft": {
+    "accepted": 20,
+    "bonus": 5,
+    "proposed": 20,
+    "rounds": 5,
+    "tokens": 24
+  },
+  "split_prefill_max_abs_prob_diff": 0.0028460025787353516,
+  "tokenizer_template_mismatches": []
+}

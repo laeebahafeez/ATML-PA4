@@ -1,0 +1,23 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2C systems costs per prompt (means over 180 prompts). Shared costs: full-context prefill 2823\,ms; question scoring is shared by the question-aware eviction and the hybrid. Decode uses dequantized FP16 tensors in ordinary SDPA, so allocated memory is not reduced by quantization. KL: first generated token and mean teacher-forced over the answer. Source: \texttt{results/task2c/summary.json}, \texttt{cases.jsonl}.}
+\label{tab:a_t2csys}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & bytes/FP16 & scoring ms & compress ms & suffix prefill ms & decode ms/tok & peak MiB & KL first & KL t.f. \\
+\midrule
+FP16 & 1.000 & -- & 0.0 & 43.4 & 46.0 & 3,341 & 0.0000 & 0.0000 \\
+Sink+recent & 0.287 & -- & 14.3 & 38.8 & 39.1 & 3,330 & 2.0982 & 1.8299 \\
+Question-aware & 0.287 & 80.7 & 13.3 & 38.9 & 38.9 & 3,253 & 0.0006 & 0.0068 \\
+INT4 token-wise & 0.287 & -- & 83.2 & 41.7 & 43.2 & 3,384 & 5.5908 & 4.4094 \\
+INT4 channel-K & 0.287 & -- & 83.2 & 41.2 & 46.0 & 3,461 & 0.0024 & 0.0005 \\
+Hybrid FP16+INT2 & 0.279 & 80.7 & 134.0 & 40.0 & 46.0 & 3,461 & 0.0040 & 0.0029 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+
+\smallskip
+\begin{minipage}{\linewidth}\scriptsize\raggedright Reconstruction (relative squared error): INT4 token-wise: k\_rel\_sq\_err 2.17e-02, v\_rel\_sq\_err 9.69e-03; INT4 channel-K: k\_rel\_sq\_err 4.53e-05, v\_rel\_sq\_err 9.69e-03; Hybrid FP16+INT2: k\_rel\_sq\_err\_low\_positions 1.16e-03, v\_rel\_sq\_err\_low\_positions 2.45e-01. Mean stored positions per layer/head: Sink+recent 1123 FP16; Question-aware 1119 FP16; Hybrid FP16+INT2 562 FP16 + 3360 INT2.\end{minipage}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2A SDPA backend table on the T4 (sm\_75), from the PyTorch profiler: requested backend, whether a kernel exists, and the kernel actually dispatched. Source: \texttt{results/task2a/backends.jsonl}.}
+\label{tab:a_t2aback}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllp{7.5cm}}
+\toprule
+dtype & requested & supported & dispatched & kernel / error \\
+\midrule
+FP32 & default & yes & efficient & fmha\_cutlassF\_f32\_aligned\_64x64\_rf\_sm75(PyTorchMemEffAttention::Att... \\
+FP32 & math & yes & math & aten::\_scaled\_dot\_product\_attention\_math \\
+FP32 & flash & no & -- & RuntimeError: No available kernel. Aborting execution. \\
+FP32 & efficient & yes & efficient & fmha\_cutlassF\_f32\_aligned\_64x64\_rf\_sm75(PyTorchMemEffAttention::Att... \\
+FP32 & cudnn & no & -- & RuntimeError: No available kernel. Aborting execution. \\
+FP16 & default & yes & efficient & fmha\_cutlassF\_f16\_aligned\_64x64\_rf\_sm75(PyTorchMemEffAttention::Att... \\
+FP16 & math & yes & math & aten::\_scaled\_dot\_product\_attention\_math \\
+FP16 & flash & no & -- & RuntimeError: No available kernel. Aborting execution. \\
+FP16 & efficient & yes & efficient & fmha\_cutlassF\_f16\_aligned\_64x64\_rf\_sm75(PyTorchMemEffAttention::Att... \\
+FP16 & cudnn & no & -- & RuntimeError: No available kernel. Aborting execution. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

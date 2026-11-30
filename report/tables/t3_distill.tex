@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 distillation runs (40{,}000 teacher-scored tokens each: 30k math + 10k short-form; one AdamW update per 256 tokens; LoRA $r{=}8$, 1{,}081{,}344 trainable parameters on a frozen 494{,}032{,}768-parameter backbone). KL: mean per-token forward KL over the first and last 20 updates (on-policy values are measured on the student's own prefixes). Times in seconds; total includes the offline teacher-response pool. Merge: off-6304 0.11\,s, max $|\Delta$logit$|$ merged vs unmerged 0.219; off-6305 0.09\,s, max $|\Delta$logit$|$ merged vs unmerged 0.167; on-6304 0.09\,s, max $|\Delta$logit$|$ merged vs unmerged 0.254; on-6305 0.09\,s, max $|\Delta$logit$|$ merged vs unmerged 0.203. Source: \texttt{results/task3/distill/*}, \texttt{merge\_check.jsonl}.}
+\label{tab:a_t3dist}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrrrrr}
+\toprule
+Run & upd. & skip & pres. & quota-trunc. & KL first & KL last & teacher pool & rollouts & scoring & fwd/bwd & optim. & total & peak MiB \\
+\midrule
+off-6304 & 157 & 1 & 829 & 2 & 0.140 & 0.096 & 1,418 & 0 & 41 & 141 & 3.4 & 1,606 & 5,443 \\
+off-6305 & 157 & 0 & 840 & 2 & 0.137 & 0.095 & 1,410 & 0 & 42 & 142 & 3.6 & 1,600 & 5,422 \\
+on-6304 & 157 & 0 & 805 & 2 & 0.223 & 0.162 & 0 & 1,960 & 44 & 134 & 3.3 & 2,144 & 5,441 \\
+on-6305 & 157 & 1 & 830 & 2 & 0.232 & 0.218 & 0 & 2,007 & 46 & 140 & 3.5 & 2,200 & 5,422 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

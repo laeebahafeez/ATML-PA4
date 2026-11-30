@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 matched-prompt continuations (GSM8K-0006, the first GSM8K test prompt in ID order on which the target and the off-policy student are correct and the on-policy student is wrong; temperature 1, 512-token cap). The end of each response is shown, with math markup converted to plain text. Question: \textit{Out of the 200 Grade 5 students, 2/5 are boys and 2/3 of the girls are in the girl scout. How many girls are not in the girl scout?} Source: \texttt{results/task3/accuracy.jsonl.gz}.}
+\label{tab:a_t3ex}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llllrp{9.2cm}}
+\toprule
+Model & answer & correct & tokens & truncated & end of the response \\
+\midrule
+target & 40 & yes & 331 & no & ...irls in the girl scout = (2)/(3) x 120 = 80 4. Determine the number of girls who are not in the girl scout: - Since the total number of girls is 120, the number of girls who are not in the girl scout is: Number of girls not in the girl scout = 120 - 80 = 40 Therefore, the number of girls who are not in the girl scout is [40]. \\
+original & 40 & yes & 287 & no & ...in the Girl Scout is (2)/(3) of the total number of girls. So, the number of girls in the Girl Scout is: (2)/(3) x 120 = 80 Finally, step 4: The number of girls not in the Girl Scout is the total number of girls minus the number of girls in the Girl Scout: 120 - 80 = 40 Thus, the number of girls not in the Girl Scout is: [40] \\
+off-6304 & 40 & yes & 333 & no & ...in the Girl Scouts = (2)/(3) x 120 = 80 4. Calculate the number of girls not in the Girl Scouts: The number of girls not in the Girl Scouts is the total number of girls minus the number of girls in the Girl Scouts: Number of girls not in the Girl Scouts = 120 - 80 = 40 Thus, the number of girls not in the Girl Scouts is [40]. \\
+on-6304 & 120 & no & 415 & no & ... number of girls not in the Girl Scout is: Number of girls not in Girl Scout = Total number of girls - Number of girls in Girl Scout Substituting the values we have: Number of girls not in Girl Scout = 200 - ((2)/(3) x (200 - 80)) = 200 - ((2)/(3) x 120) = 200 - 80 = 120 So, the number of girls not in the Girl Scout is [120]. \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

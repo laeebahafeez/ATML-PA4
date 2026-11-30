@@ -1,0 +1,389 @@
+\documentclass{article}
+
+% Overleaf: upload this folder (main.tex, refs.bib, neurips_2026.sty, figures/, tables/) and compile with pdfLaTeX.
+\usepackage[final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts,amsmath,amssymb}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{xcolor}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{caption}
+\captionsetup{font=small,skip=3pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\setlength{\tabcolsep}{4pt}
+\newcommand{\ci}[2]{{\scriptsize[#1, #2]}}
+\usepackage{placeins}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}
+\setcounter{totalnumber}{6}
+\graphicspath{{figures/}}
+
+\title{ATML PA4: Model Compression, Efficient Attention,\\ KV-Cache Compression and Speculative Decoding}
+
+\author{%
+  Laeeba Hafeez Malik (28100027)\\
+  CS 6304 Advanced Topics in Machine Learning, Fall 2026 -- PA4
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We test whether efficiency methods for language models keep held-out quality and really save memory or time, using Qwen2.5 models and small Transformers trained from scratch on a Tesla T4 GPU. Wanda pruning beats magnitude pruning at every sparsity. Giving each block its own sparsity, chosen on development data (P3), lowers the 50\% Wanda perplexity by 0.8 and makes 75\% sparsity usable (WikiText-2 perplexity 2{,}317 to 233), while our mixed-precision method (Q3) does not beat uniform AWQ at the same size. Our tiled attention matches dense attention (FP32 error at most $1.3\times10^{-5}$) and needs 84 times less memory at 8{,}192 tokens, but is 3--9 times slower because it is not a fused kernel. On associative recall, sliding-window attention fails exactly beyond its reach, and linear attention learns 16 pairs in only one of three seeds; a curriculum over the number of pairs, proposed before evaluation, makes all three seeds succeed. At 28.7\% of the FP16 KV-cache size, INT4 with channel-wise keys loses no accuracy, INT4 with token-wise keys fails on every prompt, and question-aware eviction keeps 98.3\%. Our speculative sampler passes a $\chi^2$ test. Distillation lowers the forward KL and raises expected acceptance by 0.1--0.9 points, but every draft is 4--15\% slower than the target alone, because one step of the 0.5B draft costs 0.84 of a step of the 1.5B target. Code and results: \url{https://github.com/laeebahafeez/atml-pa4}.
+\end{abstract}
+
+% ====================================================================================
+\section{Introduction}
+Efficiency methods are usually summarized by one number, such as 50\% sparsity, 4 bits per weight or a 3.5$\times$ smaller cache. We test whether such numbers keep held-out quality and give real savings in three tasks. Task~1 prunes and quantizes Qwen2.5-1.5B~\cite{qwen25} and asks whether giving layers different budgets helps~\cite{sun2024wanda,lin2024awq,yin2024owl}. Task~2 studies exact attention kernels~\cite{dao2022flashattention}, restricted attention on associative recall~\cite{arora2024zoology}, and KV-cache compression at a fixed byte budget~\cite{li2024snapkv,liu2024kivi}. Task~3 implements exact speculative sampling~\cite{leviathan2023speculative} and distills the draft model off- and on-policy~\cite{zhou2024distillspec,agarwal2024onpolicy}. Each task is organized by its research questions (RQ); details and extra results are in Appendices~\ref{app:impl}--\ref{app:t3impl}.
+
+% ====================================================================================
+\section{Experimental setup}
+\textbf{Shared conventions.} All runs used Kaggle Tesla T4 GPUs with PyTorch 2.11~\cite{paszke2019pytorch}, \texttt{transformers} 4.57.1~\cite{wolf2020transformers} and \texttt{huggingface\_hub} 0.36.2 (revisions: Appendix Table~\ref{tab:a_rev}). The seed is 6304, and all splits, IDs and prompts come from the fixed course manifests. Latencies are medians of CUDA-synchronized runs after warm-up. Confidence intervals (CIs) are 95\% paired bootstrap intervals with 10{,}000 resamples~\cite{efron1994bootstrap}; accuracy differences are in percentage points. Calibration, development and training data (C4 train, GSM8K train, familiar short-form templates, MQAR training streams) are disjoint from every evaluation split, and all choices used them only.
+
+\textbf{Task 1.} We compress the 196 projection matrices (1{,}310M weights) of Qwen2.5-1.5B (base) with 128 C4 calibration sequences. P1 and P2 prune each output row by $|W_{ij}|$ or by the Wanda score $|W_{ij}|\,\|X_j\|_2$. P3 keeps the Wanda score but sets a sparsity in $[0.10,0.85]$ per block from OWL outlier ratios~\cite{yin2024owl} or a one-block-at-a-time loss probe~\cite{molchanov2019importance}, with a linear or knapsack rule and exactly the same number of zeros as P1/P2. Q1 is packed round-to-nearest asymmetric quantization (groups of 128, FP16 scale, uint8 zero-point), Q2 adds AWQ scaling folded into the previous layer, and Q3 picks a bit width per projection by a knapsack over packed bytes, using a sensitivity probe~\cite{dong2020hawqv2}. We report perplexity on 50{,}000 tokens each of WikiText-2~\cite{merity2017wikitext} and C4~\cite{raffel2020c4} and zero-shot HellaSwag~\cite{zellers2019hellaswag} length-normalized accuracy (acc\_norm)~\cite{eval-harness} (details: Appendix~\ref{app:t1impl}).
+
+\textbf{Task 2.} Part A compares dense attention, our tiled online-softmax version in Python, and PyTorch SDPA on the same tensors ($B{=}2$, $H{=}4$, $d{=}64$). Part B trains two-block Transformers (437{,}824 parameters) from scratch on MQAR (4{,}500 updates, seeds 6304--6306) with dense, sliding-window ($W{=}64$), local plus dilated~\cite{beltagy2020longformer} and ELU+1 linear attention~\cite{katharopoulos2020linear}. Part C uses Qwen2.5-1.5B-Instruct on 180 retrieval prompts. Every method compresses the context cache to $M_4(L)$, the size of an INT4 cache with channel-wise keys (28.7\% of FP16); the question is then answered greedily from the compressed cache (details: Appendix~\ref{app:t2impl}).
+
+\textbf{Task 3.} The target is Qwen2.5-1.5B-Instruct and the draft (student) is Qwen2.5-0.5B-Instruct, sampled at temperature 1. LoRA adapters~\cite{hu2022lora} ($r{=}8$, 1.08M trainable parameters on the frozen 494M model) minimize the forward KL $D_{\mathrm{KL}}(p_T\|q_\phi)$ on exactly 40{,}000 teacher-scored tokens per run (30{,}000 GSM8K~\cite{cobbe2021gsm8k}, 10{,}000 short-form). Speculative decoding uses 120 held-out prompts, $\gamma\in\{2,4\}$, two repetitions and a 64-token limit that stops at EOS, with counterbalanced order and a paired target-only run for every prompt (details: Appendix~\ref{app:t3impl}).
+
+% ====================================================================================
+\section{Task 1: Pruning and quantization}
+
+\textbf{RQ1: Magnitude, activations and removal.} Wanda beats magnitude pruning at every sparsity (Table~\ref{tab:t1}): the perplexity gap is 4.8 at 25\% and 102 at 50\%, and HellaSwag is 17.7 points higher at 50\%. Yet the two masks mostly agree (Jaccard overlap 0.72--0.89), most for \texttt{gate}/\texttt{up} (0.86--0.89) and least for \texttt{o\_proj} (0.72 at 25\%). The activation term changes only a minority of choices, but these matter: at 50\%, the median calibration error of magnitude pruning is 2.4 times that of Wanda (0.063 vs 0.026). At 75\% the overlap is 0.82--0.86, since both rules must remove most weights, and uniform Wanda also fails (perplexity 2{,}317).
+
+\begin{table}[!hb]
+\centering
+\caption{Task~1 results at matched budgets (Qwen2.5-1.5B base). WT2, C4: perplexity on 50{,}000 scored tokens, change from FP16 in brackets. HS: HellaSwag acc\_norm (\%) on all 2{,}000 items (bold) or the first 512, change in points on the same items (FP16 scores 59.0 on the first 512). MiB: packed size with all metadata and the uncompressed FP16 parameters; pruned models store one mask bit per weight plus FP16 values. Full table: Appendix Table~\ref{tab:a_t1full}.}
+\label{tab:t1}
+\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrlllcllrlll}
+\toprule
+Cond. & & MiB & WT2 ($\Delta$) & C4 ($\Delta$) & HS ($\Delta$) && Cond. & & MiB & WT2 ($\Delta$) & C4 ($\Delta$) & HS ($\Delta$)\\
+\midrule
+FP16 & base & 2944 & 16.11 & 14.96 & \textbf{69.5} && Q1 RTN & INT8 & 1724 & 16.08 ($-$0.02) & 14.97 (+0.01) & 59.0 (+0.0)\\
+P1 mag. & 25\% & 2476 & 21.33 (+5.2) & 17.99 (+3.0) & 59.6 (+0.6) && Q1 RTN & INT4 & 1099 & 18.90 (+2.8) & 16.73 (+1.8) & \textbf{66.9} ($-$2.6)\\
+P1 mag. & 50\% & 1851 & 127.8 (+111.7) & 102.5 (+87.5) & \textbf{40.2} ($-$29.2) && Q1 RTN & INT3 & 943 & 40.54 (+24.4) & 30.57 (+15.6) & \textbf{56.1} ($-$13.4)\\
+P1 mag. & 75\% & 1226 & 1.6e6 & 1.2e6 & 28.7 ($-$30.3) && Q2 AWQ & INT8 & 1724 & 16.12 (+0.02) & 14.97 (+0.01) & 58.6 ($-$0.4)\\
+P2 Wanda & 25\% & 2476 & 16.54 (+0.43) & 15.38 (+0.42) & 60.4 (+1.4) && Q2 AWQ & INT4 & 1099 & 17.73 (+1.6) & 15.97 (+1.0) & \textbf{67.5} ($-$2.0)\\
+P2 Wanda & 50\% & 1851 & 25.44 (+9.3) & 21.12 (+6.2) & \textbf{58.0} ($-$11.5) && Q2 AWQ & INT3 & 943 & 25.59 (+9.5) & 21.08 (+6.1) & \textbf{61.5} ($-$8.0)\\
+P2 Wanda & 75\% & 1226 & 2317 & 1311 & 30.1 ($-$28.9) && Q3 mixed & $\le$INT4 & 1099 & 17.97 (+1.9) & 16.21 (+1.3) & \textbf{67.7} ($-$1.8)\\
+P3 nonunif. & 50\% & 1851 & 24.62 (+8.5) & 20.62 (+5.7) & \textbf{57.1} ($-$12.3) && Q3 mixed & $\le$INT3 & 943 & 25.88 (+9.8) & 21.46 (+6.5) & \textbf{58.3} ($-$11.2)\\
+P3 nonunif. & 75\% & 1226 & 233.1 & 179.7 & 37.5 ($-$21.5) && Wanda 2:4 & 50\% & 1851 & 66.73 (+50.6) & 51.02 (+36.1) & 43.6 ($-$15.4)\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{RQ2: Sensitive components and allocation.} Both P3 measures rank block~0 as the most sensitive, with the last block also high (Fig.~\ref{fig:t1sens}a, b). Pruning only block~0 to 75\% raises the NLL by 0.56, and block~27 by 0.29, against a median of 0.035. These blocks read the embeddings and feed the output layer, so their errors are not corrected later. On the development set (Appendix Table~\ref{tab:a_t1p3}), OWL with the linear rule was best at 50\% (perplexity 16.80, vs 17.10 uniform), while the knapsack rule was worse (18.37) because the probe values at 50\% are small and noisy. At 75\% the knapsack rule was clearly best (166, vs 1{,}110 uniform): it keeps blocks 0 and 27 at 0.50 and pushes seven middle blocks to 0.85 (Fig.~\ref{fig:t1sens}c). For Q3 under the INT4 budget, the probe gave most bits to \texttt{k\_proj}, \texttt{v\_proj} and \texttt{o\_proj} (6.7, 5.7 and 5.5 on average), paid for by \texttt{q}, \texttt{gate} and \texttt{up} (3.7--3.9; Fig.~\ref{fig:t1sens}e, f). With grouped-query attention the key and value matrices are small, so extra bits for them are cheap.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{t1_p3_sensitivity_allocation.png}\\[2pt]
+\includegraphics[width=\linewidth]{t1_q3_sensitivity_allocation.png}
+\caption{Task~1 sensitivity and allocation. P3 (top): (a) NLL increase on 16 calibration sequences when only one block is pruned, per probe sparsity; (b) OWL outlier ratio per block; (c) the chosen sparsity per block. Q3 (bottom): (d) NLL increase when only one projection is quantized to 3 bits; (e, f) the chosen bits per projection under the INT4 and INT3 budgets.}
+\label{fig:t1sens}
+\end{figure}
+
+\textbf{RQ3: Uniform vs.\ layer-dependent allocation.} At the same number of zeros, P3 has lower perplexity than P2 (Appendix Table~\ref{tab:a_t1boot}): at 50\% by $-0.82$ \ci{$-0.96$}{$-0.70$} on WikiText-2 and $-0.50$ \ci{$-0.65$}{$-0.39$} on C4, though HellaSwag is 0.8 points lower \ci{$-1.55$}{$-0.05$}. At 75\%, P3 lowers WikiText-2 perplexity by 2{,}084 and raises HellaSwag by 7.4 points \ci{3.5}{11.3}. Q3 did not beat uniform AWQ at the same size: perplexity is 0.24--0.39 higher (C4 CIs exclude zero at both budgets) and HellaSwag is 3.2 points lower at INT3 \ci{$-4.6$}{$-1.7$}. On the development set, Q3 was already worse at INT4 (13.34 vs 13.13) and only 0.04 better at INT3 (Appendix Table~\ref{tab:a_t1q3}). The knapsack adds up sensitivities measured one projection at a time, but the errors of many quantized matrices interact (as GPTQ~\cite{frantar2023gptq} models), and AWQ already removes much of the error. Perplexity and HellaSwag disagree in direction twice (P3 at 50\%, Q3 at INT4) because HellaSwag changes come from a few hundred items flipping each way (P2 at 50\% loses 262 correct items and gains 31). In the fixed qualitative set (Appendix Table~\ref{tab:a_t1qual}), item 24 is answered correctly by every model except 50\% magnitude pruning.
+
+\textbf{RQ4: Calibration cost, storage and kernels.} No compressed model ran faster, since the T4 setup has no sparse or low-bit kernels and every model runs as dense FP16. In 5 timed runs, the 50\% pruned model takes 122.0 and 781.4\,ms for 512- and 2{,}048-token prefills and 2{,}288\,ms to decode 64 tokens, against 116.9, 754.1 and 2{,}353\,ms for FP16, with the same peak memory (3{,}610\,MiB). Packed INT4 needs 1{,}099\,MiB (4.19 bits per weight, 37\% of FP16), but 50\% sparsity still needs 1{,}851\,MiB (63\%), because kept weights stay in FP16 and the mask costs one bit per weight. So INT3 AWQ (943\,MiB) matches 50\% Wanda at half the storage (Fig.~\ref{fig:t1storage}a, b). The 2:4 pattern, which newer GPUs can accelerate, is 41 perplexity points worse than unstructured 50\% \ci{37.7}{45.3}. Calibration takes 103--132\,s per condition, and the probes 340\,s (P3) and 32\,min (Q3). Calibration error predicts perplexity within a method family but not across families (Fig.~\ref{fig:t1storage}c): P3 at 50\% has a slightly higher median calibration error than P2 (0.0264 vs 0.0259) but lower perplexity, because it targets the model loss, not each matrix's error.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{t1_storage_calibration.png}
+\caption{Task~1 quality against storage and calibration error. (a, b) WikiText-2 perplexity (50{,}000 tokens) against packed storage for pruning (log scale) and quantization; the dashed line is FP16. (c) Median per-matrix calibration error against held-out perplexity for every condition.}
+\label{fig:t1storage}
+\end{figure}
+
+% ====================================================================================
+\section{Task 2: Efficient attention and context memory}
+\subsection{Exact attention}
+\textbf{RQ1: Accuracy, backward cost and memory.} The three implementations agree (Table~\ref{tab:t2a}; every length in Appendix Table~\ref{tab:a_t2aerr}). In FP32, tiled and SDPA outputs differ from dense by at most $8\times10^{-7}$ and gradients by at most $1.3\times10^{-5}$; gradient errors grow with $L$ for both, because each $dK$ and $dV$ entry sums over more positions. In FP16 every method, dense included, is off by $1$--$3\times10^{-3}$, so this comes from FP16 rounding, not from tiling. Every tile size from 32 to 256 gives the same error, and causality, large scores and fully masked rows pass our checks (Appendix Table~\ref{tab:a_t2acorr}). Memory is where the methods differ (Fig.~\ref{fig:t2a}b): at $L{=}8192$ in FP32, dense attention stores all $L^2$ scores and needs 12.2\,GiB, the tiled version 148\,MiB and SDPA 177\,MiB. Our tiled version is 3--9 times slower than dense (5.3 times for FP16 forward+backward at $L{=}4096$; Fig.~\ref{fig:t2a}a), because each tile is a small operation launched from Python. This limits our implementation, not the algorithm: fused SDPA uses the same idea and is 13 times faster than dense FP16 at $L{=}4096$. The backward pass makes each call 1.8--4.8 times slower.
+
+\begin{table}[t]
+\centering
+\caption{Task~2A at $L{=}4096$ (median of 10 runs): forward (F) and forward+backward (F+B) time and peak memory, and largest absolute error of the output and gradients against FP32 dense. Flash and cuDNN SDPA do not run on the T4 (Appendix Table~\ref{tab:a_t2aback}).}
+\label{tab:t2a}
+\footnotesize
+\begin{tabular}{llrrrrrr}
+\toprule
+dtype & method & F ms & F+B ms & F MiB & F+B MiB & err out & err grad\\
+\midrule
+FP32 & dense & 40.5 & 107.0 & 1632 & 3184 & 0 & 0\\
+FP32 & tiled (block 128) & 263.6 & 493.1 & 91 & 116 & 7.7e-7 & 1.3e-5\\
+FP32 & SDPA default (mem.-efficient) & 9.9 & 26.2 & 88 & 129 & 7.9e-7 & 1.2e-5\\
+FP16 & dense & 39.8 & 101.5 & 1616 & 3160 & 1.6e-3 & 1.8e-3\\
+FP16 & tiled (block 128) & 283.3 & 540.9 & 71 & 116 & 9.2e-4 & 1.4e-3\\
+FP16 & SDPA default (mem.-efficient) & 1.9 & 8.1 & 68 & 93 & 9.2e-4 & 1.9e-3\\
+FP16 & SDPA math (unfused) & 32.1 & 62.7 & 1312 & 2140 & 9.2e-4 & 1.4e-3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{t2a_latency_memory.png}
+\caption{Task~2A forward+backward time (a) and peak allocated memory (b) against sequence length (FP16, $B{=}2$, $H{=}4$, $d{=}64$; median of 10 runs; log axes).}
+\label{fig:t2a}
+\end{figure}
+
+\subsection{Associative recall}
+\textbf{RQ2: Receptive field, coverage, selection and state.} Dense attention reaches 1.00 for every $K$ and distance (Table~\ref{tab:t2b}), so the task is learnable. Most models first stay near $1/K$, picking a value from the sequence but not the right one (Fig.~\ref{fig:t2b}a); dense models leave this stage after 1{,}000--2{,}000 updates. The window model is limited by reach: perfect below distance 64 and at chance above (Fig.~\ref{fig:t2b}c). The trained dense model with the same mask added at test time gives the same numbers, so this is an architectural limit (two layers with $W{=}64$ reach 126 positions back). Trained on the mixed regime, the window model also fails on near queries (0.069), since two thirds of its targets are out of reach. Local plus dilated attention can reach every key, but learns only partly at $K{=}4$ (0.29--0.88 across seeds) and not at $K{=}16$: a dilated head never sees a key and its value together, and the two-step route is not learned in time. Linear attention shows no effect of distance (Fig.~\ref{fig:t2b}d). Its errors come from slow learning under interference: at $K{=}16$ one seed reaches 0.998, while two only start improving at the end (development accuracy 0.32 and 0.23).
+
+\begin{table}[t]
+\centering
+\caption{Task~2B test accuracy at the trained $K$ (mean of three seeds, 1{,}024 test sequences per regime; chance 1/64). ``+ test mask'': $W{=}64$ mask added to the trained dense model at test time only. Pairs: attended query--key pairs relative to dense at $T{=}256$. Every $K$: Appendix Table~\ref{tab:a_t2bfull}.}
+\label{tab:t2b}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllccccl}
+\toprule
+Model & train & $K$ & near & far & mixed & Rel.\ pairs / state & mixed accuracy per seed\\
+\midrule
+Dense & mixed & 4 / 8 / 16 & 1.00 & 1.00 & 1.00 & 1.00 & all 1.00\\
+Dense & near only & 16 & 1.00 & 0.999 & 0.999 & 1.00 & 1.00 / 0.999 / 1.00\\
+Window $W{=}64$ & near only & 4 / 8 / 16 & 1.00 & 0.014--0.016 & 0.26 / 0.24 / 0.22 & 0.44 & identical across seeds\\
+Window $W{=}64$ & mixed & 16 & 0.069 & 0.014 & 0.042 & 0.44 & 0.042 / 0.042 / 0.043\\
+Dense + test mask & mixed & 16 & 1.00 & 0.016 & 0.224 & 0.44 & \\
+ELU+1 linear & mixed & 4 & 0.994 & 0.993 & 0.993 & 16.9\,KB state & 0.999 / 0.992 / 0.990\\
+ELU+1 linear & mixed & 8 & 0.649 & 0.650 & 0.653 & 16.9\,KB state & 0.998 / 0.146 / 0.815\\
+ELU+1 linear & mixed & 16 & 0.515 & 0.519 & 0.517 & 16.9\,KB state & 0.325 / 0.998 / 0.227\\
+Local+dilated & mixed & 4 & 0.489 & 0.510 & 0.500 & 0.34 & 0.335 / 0.285 / 0.878\\
+Local+dilated & mixed & 16 & 0.066 & 0.065 & 0.062 & 0.34 & 0.062 / 0.060 / 0.062\\
+\textbf{B3: linear + $K$ curriculum} & mixed & 16 & \textbf{0.989} & \textbf{0.990} & \textbf{0.990} & 16.9\,KB state & \textbf{0.995 / 0.995 / 0.980}\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{t2b_overview.png}
+\caption{Task~2B. (a) Development accuracy at $K{=}16$ during training (thick: mean of three seeds; thin: single seeds; dotted: chance). (b--f) Test accuracy by source--query distance (columns: bin start; last bin 128--255) and evaluated $K$ (rows); all trained at $K{=}16$ except local+dilated ($K{=}4$). All curves: Appendix Fig.~\ref{fig:allcurves}.}
+\label{fig:t2b}
+\end{figure}
+
+\textbf{B3: A curriculum over the number of pairs.} We therefore trained linear attention on $K{=}4$, then 8, then 16, each for a third of the same 4{,}500 updates. It adds no parameters or state, and the final checkpoint is evaluated. Before evaluation we predicted that at least two of three seeds would exceed 0.9 at $K{=}16$, with no distance effect. All three succeeded (0.995, 0.995 and 0.980; Fig.~\ref{fig:t2b}f), against one of three without it. By the end of the $K{=}8$ phase they already reach 0.47--0.52 on $K{=}16$, so learning a few pairs first carries over to more pairs.
+
+\textbf{Theoretical vs.\ measured cost.} At $T{=}256$ the window and local plus dilated models compute 44\% and 34\% of the dense query--key pairs, and linear attention keeps a fixed 16.9\,KB state per layer (Appendix Table~\ref{tab:a_t2bcost}). Our measurements do not show these savings. The window and dilated models use SDPA with an explicit boolean mask and need 1{,}272 and 1{,}464\,MiB at $T{=}8192$, $B{=}8$, against 184\,MiB for causal SDPA. The parallel form of linear attention stores a $B\cdot H\cdot T\cdot d\cdot d$ tensor (2{,}264\,MiB); only step-by-step decoding uses the small state.
+
+\subsection{Pretrained KV-cache compression}
+\textbf{Methods.} Sink-plus-recent eviction keeps the first 8 and the most recent tokens; question-aware eviction keeps the first 8, the last 64 and the positions the question attends to most, per layer and KV head (a simplified SnapKV~\cite{li2024snapkv}, related to H$_2$O~\cite{zhang2023h2o}). INT4 groups keys per token or per channel (as in KIVI~\cite{liu2024kivi}). The hybrid keeps the question-aware positions in FP16 (562 on average) and the other 3{,}360 in INT2. A split prefill matches a full forward pass, and the full cache reproduces \texttt{generate()}.
+
+\begin{table}[t]
+\centering
+\caption{Task~2C, all methods at the same INT4 byte budget (180 prompts). Bytes: stored context-cache size relative to FP16, including all metadata. EM: exact match. $\Delta$EM: paired difference from FP16 with 95\% CI. NLL: reference-answer NLL. KL: mean teacher-forced logit KL from FP16. Evid.: share of evidence tokens kept. Times exclude the shared prefill (2{,}823\,ms) and question scoring (81\,ms).}
+\label{tab:t2c}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Method & Bytes/FP16 & EM \% & $\Delta$EM (pts) & NLL & KL & Evid. & Compress ms & Decode ms/tok\\
+\midrule
+FP16 reference & 1.000 & 100.0 & -- & 0.005 & 0 & -- & -- & 46.0\\
+Evict: sink + recent & 0.287 & 33.3 & $-66.7$ \ci{$-73.3$}{$-59.4$} & 9.16 & 1.83 & 0.33 & 14 & 39.1\\
+Evict: question-aware & 0.287 & 98.3 & $-1.7$ \ci{$-3.9$}{0.0} & 0.038 & 0.007 & 0.94 & 13 (+81) & 38.9\\
+INT4 token-wise K and V & 0.287 & 0.0 & $-100$ \ci{$-100$}{$-100$} & 22.06 & 4.41 & -- & 83 & 43.2\\
+INT4 channel-wise K / token-wise V & 0.287 & 100.0 & 0.0 \ci{0.0}{0.0} & 0.008 & 0.0005 & -- & 83 & 46.0\\
+Hybrid: FP16 selection + INT2 rest & 0.279 & 99.4 & $-0.6$ \ci{$-1.7$}{0.0} & 0.020 & 0.003 & 0.88 & 134 (+81) & 46.0\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{RQ3: Retention at a matched byte budget.} At the same size, results range from total failure to no loss (Table~\ref{tab:t2c}). Sink-plus-recent is always right when the evidence is at the end and always wrong otherwise (Fig.~\ref{fig:t2cpos}); without the evidence the model makes up a code such as ``12345'' (Appendix Table~\ref{tab:a_t2cex}). Question-aware eviction keeps 94\% of evidence tokens and fails on only 3 prompts, all with distractors that the question also attends to. For quantization, the grouping direction decides everything: token-wise INT4 fails on every prompt, while channel-wise INT4 answers every prompt (answer NLL 0.008 vs 0.005 for FP16). The value error is the same in both layouts, but the relative squared key error is 479 times larger token-wise ($2.2\times10^{-2}$ vs $4.5\times10^{-5}$). A few key channels hold very large values; in a token-wise group they set the range and the other channels lose precision, while channel-wise groups give each channel its own range. The hybrid keeps only 88\% of the evidence in FP16 but answers 99.4\% of prompts, because the rest survives in INT2. Answer NLL shows what exact match hides: for question-aware eviction and the hybrid it is 7.6 and 4.1 times that of FP16 (the CI for question-aware just includes zero), and it grows with the number of distractors (question-aware: 0.004, 0.027, 0.083 for 0, 2, 8). Context length matters little (question-aware: 97.8\% at 2k, 98.9\% at 4k; Appendix Table~\ref{tab:a_t2cbreak}), and FP16 is correct on all 180 prompts.
+
+\begin{figure}[t]
+\begin{minipage}[c]{0.64\linewidth}
+\includegraphics[width=\linewidth]{t2c_exact_match_by_position.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.33\linewidth}
+\caption{Task~2C exact match by the position of the evidence in the context (60 prompts per position) at the matched INT4 budget.}
+\label{fig:t2cpos}
+\end{minipage}
+\end{figure}
+
+\textbf{RQ4: Prefill, scoring, grouping and packing costs.} Only eviction speeds up decoding (39 vs 46\,ms per token). Quantized caches are converted back to FP16 before attention, so they do not lower GPU memory (3{,}384--3{,}461 vs 3{,}341\,MiB for FP16 after the prefill), and the full-context prefill peaks higher still (5{,}049\,MiB) before any compression. Question scoring adds 81\,ms and hybrid packing 134\,ms per prompt. In the packing benchmark (Appendix Table~\ref{tab:a_t2cpack}; 10 runs, $B\in\{1,8\}$) the stored size equals $M_4(L)$ exactly (16.5 vs 58.7\,MB at $B{=}1$, $L{=}2048$), but packing takes 31--341\,ms and an unpacking decode step is 44--73\% slower than FP16. The compression ratio alone predicts neither accuracy nor speed.
+
+% ====================================================================================
+\section{Task 3: Policy distillation and speculative decoding}
+\textbf{Sampler correctness and distillation.} Our sampler accepts a draft token with probability $\min(1,p/q)$, resamples a rejected position from the normalized residual $[p-q]_+$, adds a bonus token when all proposals are accepted, and rolls back both caches. On a three-symbol Markov model with 100{,}000 samples, a $\chi^2$ test does not reject it ($p=0.458$ for $\gamma{=}2$, $0.554$ for $\gamma{=}4$), while a broken sampler that resamples from $p$ is rejected ($p<10^{-300}$); joint sequence frequencies match the exact target probabilities (Appendix Tables~\ref{tab:a_t3chi}, \ref{tab:a_t3joint}). A draft equal to the target accepts all 20 proposals with a bonus token in each of 5 rounds, rollback matches full recomputation (probabilities within 0.002), and both models share EOS tokens and chat template. All four distillation runs made 157 updates on exactly 40{,}000 tokens (Appendix Table~\ref{tab:a_t3dist}); the loss fell from 0.14 to 0.095 off-policy and from 0.22--0.23 to 0.16--0.22 on-policy (Fig.~\ref{fig:t3}a).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{t3_overview.png}
+\caption{Task~3. (a) Distillation loss (forward KL, 25-update running mean); on-policy loss is measured on the student's own outputs, so its level is not directly comparable. (b) Expected acceptance $1-\mathrm{TV}$ on fixed prefix banks against measured acceptance, per draft and workload; dashed: equal. (c) Time per request. (b, c): 120 prompts $\times$ 2 runs.}
+\label{fig:t3}
+\end{figure}
+
+\textbf{RQ1: Prefix distributions and agreement.} Speculative prefixes match the target's distribution: against the teacher bank, the mean log-probability differs by $-0.070$ \ci{$-0.170$}{0.019}, the length by $+2.7$ tokens \ci{$-2.1$}{8.3} and the EOS rate by $+0.8$ points \ci{$-5.0$}{6.7}, and every draft scores within 0.2 points on both banks (Table~\ref{tab:t3align}). All students lower the forward KL on the teacher bank from 0.177 to 0.155, as trained. The off-policy students also lower the reverse KL (0.202--0.211 vs 0.216) and raise expected acceptance by 0.61 \ci{0.52}{0.71} and 0.91 \ci{0.82}{1.00} points (seeds 6304 and 6305, pooled over banks). The on-policy students gain less (0.39 \ci{0.30}{0.49} and 0.14 \ci{0.04}{0.25}) and raise the reverse KL (0.238--0.240); on the same prefixes each off-policy seed beats its on-policy pair by 0.22 and 0.77 points. Seeds of one method differ by at most 0.4 points. Forward KL makes the student cover all of the teacher's mass; trained on its own, less teacher-like outputs, it also covers continuations the teacher rarely picks. Student-written prefixes are 1--4 points harder for every draft, and on-policy students are not better even on their own prefixes (85.1 vs 85.3).
+
+\begin{table}[t]
+\centering
+\caption{Task~3 expected one-token acceptance $1-\mathrm{TV}$ (\%) of each draft (columns) on each prefix bank (rows; 3{,}438--3{,}629 prefixes; best in bold). Last row: forward KL, reverse KL, greedy agreement (\%) on the teacher bank. More: Appendix Tables~\ref{tab:a_t3align}, \ref{tab:a_t3slices}.}
+\label{tab:t3align}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+Prefix bank (producer) & original & off 6304 & off 6305 & on 6304 & on 6305\\
+\midrule
+Teacher (target) & 88.1 & 88.6 & \textbf{88.9} & 88.1 & 88.0\\
+Exact speculative, original draft, $\gamma{=}4$ & 88.2 & 88.4 & \textbf{88.7} & 88.1 & 87.9\\
+Original draft & 86.9 & 87.4 & \textbf{87.7} & 87.2 & 87.0\\
+Student off-6304 rollouts & 85.5 & 86.3 & \textbf{86.5} & 86.1 & 85.8\\
+Student off-6305 rollouts & 86.4 & 87.2 & \textbf{87.5} & 87.0 & 86.7\\
+Student on-6304 rollouts & 84.4 & 85.0 & \textbf{85.3} & 85.1 & 84.7\\
+Student on-6305 rollouts & 84.4 & 85.2 & \textbf{85.5} & 85.0 & 84.7\\
+\midrule
+Teacher bank: FKL / RKL / greedy & .177/.216/88.8 & .155/.211/89.8 & .155/.202/90.1 & .155/.238/89.2 & .155/.240/89.8\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{RQ2: Domain, length and position.} The original draft agrees best with the target on mathematics (89.6\%) and worst on short-form extraction (80.2\% familiar, 81.8\% held-out templates; Appendix Table~\ref{tab:a_t3slices}). Every student raises the familiar templates to 88.5--89.5\%, where training data existed, but not the held-out templates (79.7--81.1\%), so the gain does not transfer to new prompt formats. Positions 17--32 are hardest and 65--192 easiest (about 90--91\%); many disagreements are about formatting (Appendix Table~\ref{tab:a_t3dis}). Speed follows the same pattern: at $\gamma{=}2$ the throughput ratio to target-only is 0.98--0.99 on mathematics but 0.76--0.79 on held-out templates, and 0.74--0.76 for 1--16-token answers against 0.98 for 33--64 tokens, since prefill is shared by fewer tokens.
+
+\textbf{RQ3: From KL and TV to acceptance and speed.} Expected acceptance on fixed prefixes predicts measured acceptance well (Fig.~\ref{fig:t3}b): $1-\mathrm{TV}$ is 0.8--1.8 points higher, and the drafts rank the same. Longer proposals give more accepted tokens per verification (1.6 to 2.7--2.8) and fewer target passes per token (0.39 to 0.27), but a smaller accepted share (0.81 to 0.70), because tokens after a rejection are discarded (Table~\ref{tab:t3spec}). Still, every draft is slower than the target alone (every CI excludes zero). The cost model explains why: one draft step costs $c=0.83$--$0.85$ target steps (Appendix Table~\ref{tab:a_t3cost}), since batch-1 decoding on the T4 is limited by per-layer overhead and the draft has 24 layers against 28. With verification costing $v_\gamma\approx0.95$--$1.01$, the break-even acceptance is 0.87--0.88 ($\gamma{=}2$) and 0.92--0.93 ($\gamma{=}4$), at or above every draft. $\hat S$ is 4--6\% above $S$ because the model ignores prefill (84--89\,ms) and EOS stops (45--48\% of runs). Without EOS stops (fixed 64 tokens on 24 mathematics prompts), the ratio is still 0.99 at $\gamma{=}2$ and 0.91 at $\gamma{=}4$. Drafting takes 63--77\% of decode time, and acceptance and rollback under 1\% (Fig.~\ref{fig:t3}c). Paired over prompts, distillation raises measured acceptance by 1.1--2.5 points, significantly only for off-6305 ($+2.3$ \ci{0.9}{3.7} at $\gamma{=}2$), and the throughput ratio by 0.004--0.020, significantly only for off-6304 (Appendix Table~\ref{tab:a_t3pairs}). Off- and on-policy students differ significantly in only one of eight such comparisons.
+
+\begin{table}[t]
+\centering
+\caption{Task~3 speculative decoding (120 prompts $\times$ 2 repetitions). Acc/ex, Acc/pr: accepted / examined and accepted / proposed tokens; Acc/ver: accepted tokens per verification; TP/tok: target passes per output token; $c$: draft step cost in target steps; $\hat S$: cost-model speedup; $S$: measured speedup (95\% CI of the mean log-speedup); $\alpha^*$: break-even acceptance. Target-only: 21.9 tokens/s (23.0 in the original draft's session). Peak memory 4{,}012\,MiB (one draft) or 7{,}820\,MiB (all).}
+\label{tab:t3spec}
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+Draft & $\gamma$ & Acc/ex & Acc/pr & Acc/ver & TP/tok & tok/s & $c$ & $\hat S$ & $S$ \ci{log-speedup CI}{} & $\alpha^*$\\
+\midrule
+original & 2 & .869 & .809 & 1.60 & .391 & 20.7 & .834 & 1.000 & .948 \ci{$-.170$}{$-.109$} & .868\\
+off-6304 & 2 & .876 & .820 & 1.62 & .388 & 20.0 & .843 & .993 & .957 \ci{$-.153$}{$-.094$} & .883\\
+off-6305 & 2 & .879 & .825 & 1.63 & .387 & 20.0 & .834 & 1.011 & .960 \ci{$-.157$}{$-.095$} & .868\\
+on-6304 & 2 & .873 & .816 & 1.62 & .390 & 19.8 & .834 & 1.005 & .951 \ci{$-.164$}{$-.104$} & .868\\
+on-6305 & 2 & .871 & .812 & 1.61 & .391 & 19.9 & .834 & 1.003 & .950 \ci{$-.159$}{$-.098$} & .868\\
+original & 4 & .864 & .699 & 2.69 & .276 & 19.1 & .834 & .886 & .847 \ci{$-.255$}{$-.187$} & .924\\
+off-6304 & 4 & .876 & .724 & 2.79 & .268 & 18.6 & .843 & .895 & .864 \ci{$-.222$}{$-.163$} & .932\\
+off-6305 & 4 & .874 & .714 & 2.76 & .272 & 18.5 & .834 & .904 & .853 \ci{$-.220$}{$-.166$} & .924\\
+on-6304 & 4 & .868 & .706 & 2.73 & .273 & 18.4 & .834 & .894 & .850 \ci{$-.234$}{$-.175$} & .924\\
+on-6305 & 4 & .869 & .709 & 2.72 & .274 & 18.5 & .834 & .896 & .850 \ci{$-.233$}{$-.171$} & .924\\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{RQ4: Draft cost, adapters, EOS and distillation cost.} Draft cost decides the outcome. An unmerged adapter raises $c$ from 0.84 to 1.21 and lowers the $\gamma{=}4$ throughput ratio from 0.91 to 0.68 (on-6304, 24 mathematics prompts), so merging (0.1\,s; merged and unmerged logits differ by 0.17--0.25 at most) is necessary. Distillation did not make the draft better on its own (Appendix Table~\ref{tab:a_t3acc}): GSM8K accuracy ($n{=}60$, standard error about 6 points) is 63.3\% for the target, 36.7\% for the original draft, 31.7\% and 40.0\% off-policy, and 20.0\% and 18.3\% on-policy, with more truncation on-policy (21.7\% vs 16.7--18.3\%). Matching the teacher's next-token distribution did not teach problem solving: on GSM8K-0006 the on-policy student subtracts the 80 girl scouts from all 200 students instead of the 120 girls (Appendix Table~\ref{tab:a_t3ex}). Short-form accuracy is 80--100\% for all models. Training takes about 1{,}600\,s per off-policy seed (1{,}410\,s for teacher answers) and 2{,}144--2{,}200\,s per on-policy seed (91\% rollouts). A student saves only 0.01--0.09\,s per request over the original draft, so 18{,}600--151{,}000 requests would repay training, and it is still 0.34--0.52\,s per request slower than the target alone.
+
+% ====================================================================================
+\section{Conclusion and limitations}
+In all three tasks, how a budget was allocated mattered more than its size. Protecting the first and last blocks made 75\% sparsity usable, grouping keys per channel instead of per token moved retrieval from 0\% to 100\%, and question-aware eviction beat recent-token eviction by 65 points. Restricted attention failed for different reasons (reach, routing, slow learning), and the last was fixed by a curriculum. Without fused sparse, low-bit or masked kernels, and with a draft costing 0.84 of the target, no method was faster than the dense baseline. Limitations: one GPU at batch size 1, probes of one component at a time, few seeds, and 60 GSM8K prompts per accuracy.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+% ====================================================================================
+\clearpage
+\appendix
+\section{Reproducibility, revisions and deviations}
+\label{app:impl}
+All numbers in this report are read from the files under \texttt{results/}, and every appendix table is generated by \texttt{scripts/make\_report\_tables.py}; larger grids (every attention length, every prefix-level metric) remain in those machine-readable files. Table~\ref{tab:a_rev} lists the checkpoint and dataset revisions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Checkpoint and dataset revisions used by every run, as recorded in each result's environment file and in the revisions file \texttt{local\_source\_revisions.json}. Environment: Kaggle Tesla T4 (15\,GB, CUDA 13.0, cuDNN 9.27), Python 3.13.16, torch 2.11.0+cu130, transformers 4.57.1, huggingface\_hub 0.36.2.}
+\label{tab:a_rev}
+\small
+\begin{tabular}{lll}
+\toprule
+Role & Hugging Face repository & revision\\
+\midrule
+Task 1 model & Qwen/Qwen2.5-1.5B (base) & 8faed761d45a\\
+Task 2C, Task 3 target/teacher & Qwen/Qwen2.5-1.5B-Instruct & 989aa7980e4c\\
+Task 3 draft/student & Qwen/Qwen2.5-0.5B-Instruct & 7ae557604adf\\
+Calibration, C4 validation & allenai/c4 & 1588ec454efa\\
+WikiText-2 test & Salesforce/wikitext (wikitext-2-raw-v1) & b08601e04326\\
+HellaSwag validation & Rowan/hellaswag & 218ec52e09a7\\
+GSM8K train/test & openai/gsm8k (main) & 740312add88f\\
+MQAR, KV retrieval, short-form & course repository \texttt{atml-pa4-datasets} (fixed files, SHA-256 verified) & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Deviations.} (i) The Q3 selection rule was changed once, using development data only. (ii) P3 at 50\% was first evaluated on the 512-item HellaSwag subset and then on all 2{,}000 items, as required; the model is the same. (iii) The course prefix banks were regenerated with our own sampler (Appendix~\ref{app:t3impl}). (iv) The original-draft speculative runs were timed in a different Kaggle session from the student runs, in which target-only decoding was about 5\% faster. All comparisons between drafts therefore use ratios to the paired target-only run. (v) All MQAR seeds use the same training data stream. (vi) The flash and cuDNN SDPA backends are not supported on the T4, and no sparse or low-bit kernels were available, so all compressed formats were executed with dense kernels. No condition or example was removed after the results were inspected.
+
+\FloatBarrier
+\section{Task 1: details and further results}
+\label{app:t1impl}
+\textbf{Model and evaluation.} The base model has 1{,}543{,}714{,}304 parameters, including a tied input and output embedding (233{,}373{,}696 parameters, counted once). The 196 eligible matrices contain 1{,}310{,}195{,}712 weights; embeddings, normalization weights and biases remain in FP16. Perplexity is computed on non-overlapping 512-token windows within each document, without carrying state between documents and without scoring the first token of a document. The 50{,}000 scored tokens fall in 437 WikiText-2 and 177 C4 windows, which are the units of the bootstrap. HellaSwag uses the validation split in the lm-evaluation-harness format and scores each ending by the sum of its token log-probabilities; acc\_norm divides this sum by the number of characters in the ending.
+
+\textbf{Pruning.} Masks are computed per output row, so that each row has the same number of zeros. The 2:4 pattern keeps the two weights with the highest Wanda scores in every group of four consecutive input weights. Pruned models are stored as one mask bit per eligible weight plus FP16 values for the remaining weights. For P3, the OWL score of a block is the share of Wanda scores above five times the layer mean, and the loss probe measures the NLL increase on 16 calibration sequences after pruning only that block at $s\in\{0.1,0.25,0.5,0.75,0.85\}$. The linear rule sets $s_\ell=s-\lambda\tilde r_\ell$ for a standardized score $\tilde r_\ell$ and $\lambda\in\{0.04,\ldots,0.20\}$; the knapsack rule picks one probe sparsity per block to minimize the summed NLL increase. Both are clipped to $[0.10,0.85]$ and rescaled until the number of zeros equals that of P1/P2 exactly.
+
+\textbf{Quantization.} For each output row and group of 128 input columns, the scale is $s=(w_{\max}-w_{\min})/(2^b-1)$ (FP16), the zero-point is $z=\mathrm{round}(-w_{\min}/s)$ (uint8), and $\hat w=s[\mathrm{clip}(\mathrm{round}(w/s)+z,0,2^b-1)-z]$. All input dimensions are multiples of 128, so no padding is needed, and the integer values are bit-packed. AWQ searches 20 values of $\alpha$ for four groups of projections per block (q/k/v, o, gate/up and down) and folds the inverse scales into the preceding normalization layer or into the rows of \texttt{v\_proj} or \texttt{up\_proj}. Folding alone changes the logits by at most 0.20. We do not reproduce AWQ's clipping search or its INT4 kernels. Q3 probes each of the 196 projections separately at 2, 3, 4 and 8 bits and uses a knapsack over packed bytes, including scales and zero-points.
+
+\textbf{Selection.} P3 and Q3 candidates were compared on a separate 32-sequence C4 development set, and the candidate with the lowest perplexity among the nonuniform candidates was selected (Tables~\ref{tab:a_t1p3} and~\ref{tab:a_t1q3}). Q3 was first run with the rule ``lowest perplexity among all candidates'', which selected an allocation identical to uniform Q2. We then changed the rule to the one used for P3, using development data only, and kept both logs.
+
+\input{tables/t1_full}
+\input{tables/t1_boot}
+\input{tables/t1_p3sel}
+\input{tables/t1_q3sel}
+\input{tables/t1_qual}
+
+\FloatBarrier
+\clearpage
+\section{Task 2: details and further results}
+\label{app:t2impl}
+\textbf{Tiled attention.} The forward pass loops over key blocks for each query block and keeps a running maximum, normalizer and output accumulator in FP32; the causal mask is applied only to diagonal tiles. The backward pass is a custom autograd function that recomputes each tile of scores from $Q$, $K$ and the saved log-sum-exp and accumulates $dQ$, $dK$ and $dV$ without storing the score matrix. It is a reference implementation in Python, not an optimized FlashAttention kernel.
+
+\textbf{MQAR.} Each sequence of length 256 starts with $K$ key--value pairs (keys from IDs 64--127, values from 128--191), followed by the $K$ queries in random order and filler tokens (IDs 2--63). Near queries have a distance below 64 to their key, and far queries a distance between 128 and 250. The course generator's checks pass on every split. All models use AdamW ($8\times10^{-4}$), 200 warm-up updates, linear decay to 15\% and gradient clipping at 1.0, and the final checkpoint is evaluated. The dilated heads attend to offsets $\{0,4,\ldots,252\}$.
+
+\textbf{KV-cache budget.} The budget is $M_4(L)=2n_\ell H_{kv}d_h[\lfloor L/64\rfloor(64\cdot4/8+4)+2(L\bmod64)]$ bytes, with $n_\ell{=}28$, $H_{kv}{=}2$ and $d_h{=}128$: groups of 64 values with an FP16 scale and an FP16 offset, and the last incomplete group kept in FP16. Eviction methods keep as many FP16 positions as fit in this budget, including the bytes of the stored position indices. Question-aware scores are FP32 attention probabilities from the question tokens to the cached keys, summed over the query heads that share a KV head. Retained tokens keep their original rotary positions.
+
+\input{tables/t2a_err}
+\input{tables/t2a_backend_short}
+\input{tables/t2a_correct}
+\input{tables/t2b_full}
+\input{tables/t2b_cost}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{t2b_all_learning_curves.png}
+\caption{Task~2B learning curves for all 14 trained models and all seeds: development accuracy at the trained $K$ (mixed regime; top, dotted line 1/64) and training loss (100-update running mean; bottom, log scale). The B3 curriculum's training loss is measured on its current $K$. Source: \texttt{results/task2b/*/seed*/dev\_curve.jsonl}, \texttt{curve.jsonl}.}
+\label{fig:allcurves}
+\end{figure}
+\input{tables/t2c_break}
+\input{tables/t2c_pack}
+\input{tables/t2c_examples}
+
+\FloatBarrier
+\clearpage
+\section{Task 3: details and further results}
+\label{app:t3impl}
+\textbf{Sampler.} The target and the draft each keep their own KV cache. In each round the draft proposes $\gamma$ tokens, the target scores all of them in one forward pass, the acceptance rule is applied, and both caches are cut back to the accepted prefix. The same code is used for the Markov test. Draft proposals, verification, acceptance and rollback are timed separately with CUDA synchronization, and the same random seed is used for all conditions on a given prompt and repetition.
+
+\textbf{Distillation.} The training pool contains the 500 supplied GSM8K training questions and the 300 short-form training examples (only the familiar templates). Prompts are drawn from each category in a fixed random order, and the next prompt comes from the category that is furthest behind its token quota, so both methods see the same schedule. Response lengths are limited to 192 tokens for mathematics and 32 for short-form tasks. Training uses AdamW ($3\times10^{-4}$, weight decay 0.01), FP32 adapters on an FP16 frozen model, dynamic loss scaling and gradient clipping at 1.0.
+
+\textbf{Prefix banks.} The course script for the prefix banks does not run with the required \texttt{transformers} version, because its call to \texttt{generate()} uses an argument that this version rejects. We therefore generated the teacher and original-draft banks with our own temperature-1 sampler, following the course definitions (same 120 prompts, seeds, 192-token limit, position rule and file format). The speculative bank and the four student banks follow the same rule, and every bank is scored by every draft.
+
+\input{tables/t3_chi}
+\input{tables/t3_joint}
+\input{tables/t3_distill}
+\input{tables/t3_align}
+\input{tables/t3_slices}
+\input{tables/t3_cost}
+\input{tables/t3_pairs}
+\input{tables/t3_acc}
+\input{tables/t3_disagree}
+\input{tables/t3_example}
+
+\end{document}

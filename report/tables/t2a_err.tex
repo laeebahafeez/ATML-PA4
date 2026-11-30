@@ -1,0 +1,20 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2A largest absolute error against the FP32 dense reference, by sequence length: output (out) and the largest of the $dQ$, $dK$, $dV$ errors (grad). FP32 dense is the reference itself; the reference is not computed at $L{=}8192$. Source: \texttt{results/task2a/bench.jsonl}.}
+\label{tab:a_t2aerr}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{r|rr|rr|rr|rr|rr}
+\toprule
+& \multicolumn{2}{c|}{FP32 tiled} & \multicolumn{2}{c|}{FP32 SDPA} & \multicolumn{2}{c|}{FP16 dense} & \multicolumn{2}{c|}{FP16 tiled} & \multicolumn{2}{c}{FP16 SDPA} \\
+$L$ & out & grad & out & grad & out & grad & out & grad & out & grad \\
+\midrule
+256 & 5.4e-07 & 2.6e-06 & 6.6e-07 & 2.9e-06 & 1.1e-03 & 1.8e-03 & 9.1e-04 & 1.4e-03 & 9.1e-04 & 2.3e-03 \\
+512 & 6.6e-07 & 3.8e-06 & 7.7e-07 & 4.5e-06 & 1.3e-03 & 2.9e-03 & 9.5e-04 & 1.8e-03 & 9.5e-04 & 1.8e-03 \\
+1024 & 5.7e-07 & 6.0e-06 & 5.7e-07 & 6.2e-06 & 1.6e-03 & 2.1e-03 & 8.7e-04 & 1.8e-03 & 1.1e-03 & 2.1e-03 \\
+2048 & 7.2e-07 & 1.2e-05 & 7.7e-07 & 1.1e-05 & 1.6e-03 & 2.1e-03 & 9.0e-04 & 1.8e-03 & 9.0e-04 & 2.1e-03 \\
+4096 & 7.7e-07 & 1.3e-05 & 7.9e-07 & 1.2e-05 & 1.6e-03 & 1.8e-03 & 9.2e-04 & 1.4e-03 & 9.2e-04 & 1.9e-03 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

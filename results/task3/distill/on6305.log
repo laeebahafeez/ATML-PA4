@@ -1,0 +1,27 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795726228.949715     283 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+[on s6305] update 90: mean KL 0.0841, used {'math': 17300, 'short': 5740}
+{
+ "method": "on",
+ "seed": 6305,
+ "updates": 157,
+ "teacher_scored_tokens": {
+  "math": 30000,
+  "short": 10000
+ },
+ "presentations": 830,
+ "skipped_updates": 1,
+ "times_s": {
+  "student_rollout_s": 2007.144188214982,
+  "teacher_scoring_s": 46.11944071199741,
+  "student_fwd_bwd_s": 140.3482534050081,
+  "optimizer_s": 3.452700965992335,
+  "train_total_s": 2200.308903108,
+  "teacher_collection_s": 0.0
+ },
+ "peak_allocated_MiB": 5421.74267578125,
+ "lora_params": 1081344,
+ "total_params_incl_lora": 495114112,
+ "backbone_params": 494032768
+}

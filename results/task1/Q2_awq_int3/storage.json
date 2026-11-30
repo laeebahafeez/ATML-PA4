@@ -1,0 +1,12 @@
+{
+  "dense_fp16_bytes": 3087428608,
+  "effective_bits_per_eligible_weight": 3.1875,
+  "eligible_packed_bytes": 522031104,
+  "format": "group-128 asymmetric, packed b-bit payload + FP16 scale + uint8 zero per group",
+  "nominal_bits_per_eligible_weight": 3.0,
+  "other_fp16_bytes": 467037184,
+  "params_by_bits": {
+    "3": 1310195712
+  },
+  "total_bytes": 989068288
+}

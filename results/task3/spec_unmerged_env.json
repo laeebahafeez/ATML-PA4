@@ -1,0 +1,24 @@
+{
+  "compute_capability": "7.5",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "cudnn": 92700,
+  "drafts": [
+    "unmerged:on_s6304"
+  ],
+  "gammas": [
+    4
+  ],
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.56,
+  "model_load_seconds": 9.404054714999802,
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "reps": 2,
+  "time_utc": "2026-11-27T11:16:37Z",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.57.1",
+  "warm_setup_seconds": {
+    "unmerged:on_s6304": 4.784236332001456
+  }
+}

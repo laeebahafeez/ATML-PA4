@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2B final-test accuracy for every trained model, evaluated at every load $K$ and regime (mean over seeds 6304--6306, $\pm$ standard deviation when $\ge0.005$; 1{,}024 sequences per cell). Label chance is $1/64$; picking a random value present in the example gives $1/K$. Bottom rows: trained dense models with the $W{=}64$ window mask imposed at test time only. Source: \texttt{results/task2b/*/seed*/test\_summary.json}.}
+\label{tab:a_t2bfull}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lccccccccc}
+\toprule
+Model (training regime, $K$) & \multicolumn{3}{c}{$K{=}4$: near / far / mixed} & \multicolumn{3}{c}{$K{=}8$} & \multicolumn{3}{c}{$K{=}16$} \\
+\midrule
+Dense, mixed, $K{=4}$ & 1.000 & 1.000 & 1.000 & 0.646{\scriptsize$\pm$0.02} & 0.645{\scriptsize$\pm$0.02} & 0.646{\scriptsize$\pm$0.02} & 0.329{\scriptsize$\pm$0.01} & 0.328{\scriptsize$\pm$0.01} & 0.329{\scriptsize$\pm$0.01} \\
+Dense, mixed, $K{=8}$ & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 0.519 & 0.519 & 0.520 \\
+Dense, mixed, $K{=16}$ & 0.999 & 1.000 & 1.000 & 0.999 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 \\
+Dense, near, $K{=16}$ & 0.999 & 0.999 & 0.999 & 0.999 & 1.000 & 0.999 & 1.000 & 0.999 & 0.999 \\
+Window, near, $K{=4}$ & 1.000 & 0.014 & 0.260 & 0.670{\scriptsize$\pm$0.01} & 0.016 & 0.162 & 0.357{\scriptsize$\pm$0.01} & 0.015 & 0.076 \\
+Window, near, $K{=8}$ & 1.000 & 0.017 & 0.258 & 1.000 & 0.016 & 0.242 & 0.552 & 0.015 & 0.114 \\
+Window, near, $K{=16}$ & 0.998 & 0.018 & 0.258 & 1.000 & 0.016 & 0.244 & 1.000 & 0.016 & 0.224 \\
+Window, mixed, $K{=16}$ & 0.245 & 0.012 & 0.128 & 0.129 & 0.014 & 0.072 & 0.069 & 0.014 & 0.042 \\
+Linear, mixed, $K{=4}$ & 0.994 & 0.993{\scriptsize$\pm$0.01} & 0.993 & 0.564{\scriptsize$\pm$0.01} & 0.566{\scriptsize$\pm$0.01} & 0.568{\scriptsize$\pm$0.01} & 0.282{\scriptsize$\pm$0.01} & 0.283{\scriptsize$\pm$0.01} & 0.282{\scriptsize$\pm$0.01} \\
+Linear, mixed, $K{=8}$ & 0.722{\scriptsize$\pm$0.40} & 0.721{\scriptsize$\pm$0.40} & 0.723{\scriptsize$\pm$0.40} & 0.649{\scriptsize$\pm$0.45} & 0.650{\scriptsize$\pm$0.45} & 0.653{\scriptsize$\pm$0.45} & 0.338{\scriptsize$\pm$0.24} & 0.339{\scriptsize$\pm$0.24} & 0.338{\scriptsize$\pm$0.24} \\
+Linear, mixed, $K{=16}$ & 0.664{\scriptsize$\pm$0.30} & 0.639{\scriptsize$\pm$0.33} & 0.644{\scriptsize$\pm$0.33} & 0.587{\scriptsize$\pm$0.37} & 0.580{\scriptsize$\pm$0.37} & 0.584{\scriptsize$\pm$0.37} & 0.515{\scriptsize$\pm$0.42} & 0.519{\scriptsize$\pm$0.42} & 0.517{\scriptsize$\pm$0.42} \\
+Local+dilated, mixed, $K{=4}$ & 0.489{\scriptsize$\pm$0.30} & 0.510{\scriptsize$\pm$0.34} & 0.500{\scriptsize$\pm$0.33} & 0.240{\scriptsize$\pm$0.16} & 0.249{\scriptsize$\pm$0.17} & 0.245{\scriptsize$\pm$0.16} & 0.122{\scriptsize$\pm$0.08} & 0.123{\scriptsize$\pm$0.09} & 0.123{\scriptsize$\pm$0.08} \\
+Local+dilated, mixed, $K{=16}$ & 0.236 & 0.178{\scriptsize$\pm$0.01} & 0.189 & 0.126 & 0.119 & 0.121 & 0.066 & 0.065 & 0.062 \\
+Linear + curriculum, $K{=}16$ & 0.997 & 0.999 & 0.999 & 0.997 & 0.997 & 0.997 & 0.989{\scriptsize$\pm$0.01} & 0.990{\scriptsize$\pm$0.01} & 0.990{\scriptsize$\pm$0.01} \\
+Dense, mixed, $K{=4}$ + test-time $W{=}64$ mask & 1.000 & 0.017 & 0.260 & 0.660 & 0.016 & 0.161 & 0.357 & 0.016 & 0.076 \\
+Dense, mixed, $K{=8}$ + test-time $W{=}64$ mask & 1.000 & 0.017 & 0.258 & 1.000 & 0.017 & 0.243 & 0.538 & 0.015 & 0.110 \\
+Dense, mixed, $K{=16}$ + test-time $W{=}64$ mask & 0.999 & 0.016 & 0.258 & 0.999 & 0.015 & 0.242 & 1.000 & 0.016 & 0.224 \\
+Dense, near, $K{=16}$ + test-time $W{=}64$ mask & 0.999 & 0.019 & 0.257 & 0.999 & 0.016 & 0.242 & 1.000 & 0.015 & 0.225 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

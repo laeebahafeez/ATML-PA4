@@ -1,0 +1,4 @@
+{"T": 256, "attention": "dense", "mean_positions_per_query": 128.5, "pairs_per_head": [32896], "pairs_total_4_heads": 131584, "state_bytes_per_layer_fp32_T8192": 8388608, "state_bytes_per_layer_fp32_at_T": 262144}
+{"T": 256, "attention": "window", "mean_positions_per_query": 56.125, "pairs_per_head": [14368], "pairs_total_4_heads": 57472, "state_bytes_per_layer_fp32_T8192": 65536, "state_bytes_per_layer_fp32_at_T": 65536}
+{"T": 256, "attention": "localdil", "mean_positions_per_query": 44.3125, "pairs_per_head": [14368, 14368, 8320, 8320], "pairs_total_4_heads": 45376, "state_bytes_per_layer_fp32_T8192": 162304, "state_bytes_per_layer_fp32_at_T": 162304}
+{"T": 256, "attention": "linear", "mean_positions_per_query": 0.0, "pairs_per_head": [0], "pairs_total_4_heads": 0, "state_bytes_per_layer_fp32_T8192": 16896, "state_bytes_per_layer_fp32_at_T": 16896}

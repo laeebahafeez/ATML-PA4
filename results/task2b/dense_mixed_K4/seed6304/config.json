@@ -1,0 +1,36 @@
+{
+  "attention": "dense",
+  "batch": 32,
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-26T06:05:25Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "final_lr_frac": 0.15,
+  "grad_clip": 1.0,
+  "params": 437824,
+  "peak_lr": 0.0008,
+  "run": "dense_mixed_K4",
+  "seed": 6304,
+  "train_K": 4,
+  "train_regime": "mixed",
+  "train_stream": {
+    "K": 4,
+    "count": 144000,
+    "mode": "shared",
+    "regime": "mixed",
+    "split": "train",
+    "start_index": 0
+  },
+  "updates": 4500,
+  "warmup": 200,
+  "weight_decay": "0.01 on matrices/embeddings; 0 on LN/bias"
+}

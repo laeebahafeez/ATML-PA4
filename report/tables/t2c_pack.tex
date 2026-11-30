@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2C stand-alone packed-cache benchmark (INT4 channel-K/token-V, all 28 layers; median ms of 10 CUDA-synchronized repetitions after 3 warm-ups). Serialized bytes are measured from the packed buffers and equal $M_4(L)$. Source: \texttt{results/task2c/c5\_pack\_bench.jsonl}.}
+\label{tab:a_t2cpack}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{rrrrlrrrrrr}
+\toprule
+$B$ & $L$ & FP16 MB & packed MB & $=M_4$ & encode & unpack & FP16 step & unpack+step & peak MiB & reps \\
+\midrule
+1 & 2048 & 58.7 & 16.52 & yes & 30.8 & 17.2 & 40.5 & 58.5 & 3,166 & 10 \\
+1 & 4096 & 117.4 & 33.03 & yes & 41.5 & 22.1 & 45.9 & 67.6 & 3,322 & 10 \\
+8 & 2048 & 469.8 & 132.12 & yes & 171.2 & 82.3 & 112.4 & 194.6 & 4,424 & 10 \\
+8 & 4096 & 939.5 & 264.24 & yes & 341.0 & 162.2 & 233.0 & 395.1 & 5,894 & 10 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

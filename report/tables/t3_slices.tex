@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 alignment by workload and response position on the three shared banks: expected acceptance $1-\mathrm{TV}$ (\%) / forward KL. Source: \texttt{results/task3/summary.json}.}
+\label{tab:a_t3slices}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Bank & Draft & math & short familiar & short held-out & pos 1--16 & 17--32 & 33--64 & 65--192 \\
+\midrule
+teacher & original & 89.6{\scriptsize/0.15} & 80.2{\scriptsize/0.32} & 81.8{\scriptsize/0.31} & 86.6{\scriptsize/0.21} & 85.9{\scriptsize/0.21} & 87.7{\scriptsize/0.19} & 91.2{\scriptsize/0.12} \\
+ & off-6304 & 89.3{\scriptsize/0.14} & 89.3{\scriptsize/0.11} & 80.7{\scriptsize/0.36} & 89.2{\scriptsize/0.16} & 86.4{\scriptsize/0.18} & 87.3{\scriptsize/0.18} & 90.8{\scriptsize/0.12} \\
+ & off-6305 & 89.6{\scriptsize/0.14} & 89.5{\scriptsize/0.11} & 81.1{\scriptsize/0.38} & 89.6{\scriptsize/0.16} & 86.6{\scriptsize/0.17} & 87.7{\scriptsize/0.18} & 90.9{\scriptsize/0.12} \\
+ & on-6304 & 88.8{\scriptsize/0.14} & 88.5{\scriptsize/0.12} & 79.7{\scriptsize/0.35} & 88.9{\scriptsize/0.15} & 85.8{\scriptsize/0.18} & 86.8{\scriptsize/0.18} & 90.0{\scriptsize/0.12} \\
+ & on-6305 & 88.7{\scriptsize/0.14} & 88.8{\scriptsize/0.11} & 79.9{\scriptsize/0.36} & 89.1{\scriptsize/0.15} & 85.7{\scriptsize/0.18} & 86.6{\scriptsize/0.18} & 89.8{\scriptsize/0.13} \\
+\addlinespace[1pt]
+exact spec.\ ($\gamma{=}4$) & original & 89.6{\scriptsize/0.15} & 79.8{\scriptsize/0.34} & 83.8{\scriptsize/0.29} & 87.6{\scriptsize/0.20} & 84.4{\scriptsize/0.25} & 87.6{\scriptsize/0.18} & 91.5{\scriptsize/0.12} \\
+ & off-6304 & 89.3{\scriptsize/0.14} & 87.6{\scriptsize/0.16} & 82.5{\scriptsize/0.31} & 89.6{\scriptsize/0.15} & 84.4{\scriptsize/0.23} & 87.3{\scriptsize/0.16} & 90.9{\scriptsize/0.12} \\
+ & off-6305 & 89.5{\scriptsize/0.14} & 88.2{\scriptsize/0.14} & 83.0{\scriptsize/0.32} & 90.4{\scriptsize/0.15} & 84.5{\scriptsize/0.23} & 87.7{\scriptsize/0.17} & 91.0{\scriptsize/0.12} \\
+ & on-6304 & 89.0{\scriptsize/0.14} & 87.2{\scriptsize/0.15} & 82.0{\scriptsize/0.30} & 89.7{\scriptsize/0.14} & 84.0{\scriptsize/0.23} & 87.0{\scriptsize/0.17} & 90.4{\scriptsize/0.11} \\
+ & on-6305 & 88.7{\scriptsize/0.14} & 87.1{\scriptsize/0.16} & 82.0{\scriptsize/0.30} & 89.7{\scriptsize/0.14} & 83.7{\scriptsize/0.23} & 86.8{\scriptsize/0.16} & 89.9{\scriptsize/0.12} \\
+\addlinespace[1pt]
+original draft & original & 88.6{\scriptsize/0.18} & 79.0{\scriptsize/0.37} & 84.7{\scriptsize/0.37} & 86.5{\scriptsize/0.24} & 84.5{\scriptsize/0.26} & 86.0{\scriptsize/0.22} & 89.3{\scriptsize/0.18} \\
+ & off-6304 & 88.5{\scriptsize/0.16} & 82.8{\scriptsize/0.26} & 81.8{\scriptsize/0.46} & 88.6{\scriptsize/0.18} & 85.2{\scriptsize/0.23} & 85.9{\scriptsize/0.20} & 89.2{\scriptsize/0.16} \\
+ & off-6305 & 88.8{\scriptsize/0.17} & 83.3{\scriptsize/0.25} & 84.5{\scriptsize/0.48} & 89.2{\scriptsize/0.19} & 85.6{\scriptsize/0.22} & 86.3{\scriptsize/0.20} & 89.4{\scriptsize/0.17} \\
+ & on-6304 & 88.4{\scriptsize/0.16} & 82.8{\scriptsize/0.24} & 82.7{\scriptsize/0.38} & 89.0{\scriptsize/0.16} & 84.9{\scriptsize/0.21} & 85.7{\scriptsize/0.19} & 88.8{\scriptsize/0.15} \\
+ & on-6305 & 88.1{\scriptsize/0.16} & 82.7{\scriptsize/0.24} & 82.7{\scriptsize/0.43} & 88.6{\scriptsize/0.17} & 84.8{\scriptsize/0.22} & 85.4{\scriptsize/0.19} & 88.8{\scriptsize/0.15} \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

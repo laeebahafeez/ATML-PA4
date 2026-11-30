@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 standalone answer quality (temperature 1, top-$p$ 1; caps 512 tokens for mathematics and 32 for extraction; 60 GSM8K test, 30 familiar-template and 30 held-out-template short-form prompts). This measures each model on its own; speculative outputs follow the target distribution and are not used here. Source: \texttt{results/task3/accuracy.jsonl.gz}.}
+\label{tab:a_t3acc}
+\scriptsize
+\begin{tabular}{llrrrr}
+\toprule
+Model & Workload & correct \% & truncated \% & unextractable \% & format ok \% \\
+\midrule
+off-6304 & math & 31.7 & 18.3 & 0.0 & -- \\
+off-6304 & short\_familiar & 96.7 & 23.3 & 0.0 & 33.3 \\
+off-6304 & short\_shifted & 93.3 & 3.3 & 0.0 & 83.3 \\
+off-6305 & math & 40.0 & 16.7 & 0.0 & -- \\
+off-6305 & short\_familiar & 100.0 & 10.0 & 0.0 & 33.3 \\
+off-6305 & short\_shifted & 90.0 & 0.0 & 0.0 & 86.7 \\
+on-6304 & math & 20.0 & 21.7 & 0.0 & -- \\
+on-6304 & short\_familiar & 100.0 & 20.0 & 0.0 & 33.3 \\
+on-6304 & short\_shifted & 86.7 & 6.7 & 0.0 & 73.3 \\
+on-6305 & math & 18.3 & 21.7 & 0.0 & -- \\
+on-6305 & short\_familiar & 96.7 & 10.0 & 0.0 & 33.3 \\
+on-6305 & short\_shifted & 90.0 & 3.3 & 0.0 & 80.0 \\
+original & math & 36.7 & 16.7 & 0.0 & -- \\
+original & short\_familiar & 80.0 & 43.3 & 0.0 & 33.3 \\
+original & short\_shifted & 93.3 & 0.0 & 0.0 & 86.7 \\
+target & math & 63.3 & 3.3 & 0.0 & -- \\
+target & short\_familiar & 93.3 & 20.0 & 0.0 & 33.3 \\
+target & short\_shifted & 90.0 & 10.0 & 0.0 & 66.7 \\
+\bottomrule
+\end{tabular}
+\end{table}

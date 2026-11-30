@@ -1,0 +1,11 @@
+{
+  "achieved_sparsity": 0.75,
+  "dense_fp16_bytes": 3087428608,
+  "eligible_nonzeros": 327548928,
+  "eligible_params": 1310195712,
+  "format": "sparse16 (1 mask bit/eligible weight + FP16 nonzeros, byte-aligned per matrix)",
+  "mask_bytes": 163774464,
+  "nonzero_value_bytes": 655097856,
+  "other_fp16_bytes": 467037184,
+  "total_bytes": 1285909504
+}

@@ -1,0 +1,91 @@
+{
+  "dense_fp16": {
+    "decode_64_after_512": {
+      "max": 2396.1098989999527,
+      "mean": 2351.5233997999985,
+      "median": 2353.3792969999467,
+      "min": 2306.778883999982,
+      "n": 5,
+      "note": "decode loop only; prefill excluded",
+      "peak_allocated_MiB": 3126.876953125,
+      "per_token_ms": 36.74255312187498,
+      "std": 43.31136374917944,
+      "unit": "ms"
+    },
+    "executed_as": "dense FP16 (torch SDPA)",
+    "prefill_2048": {
+      "max": 756.4842740000017,
+      "mean": 754.5208942000045,
+      "median": 754.0685380000127,
+      "min": 752.8450379999754,
+      "n": 5,
+      "peak_allocated_MiB": 3610.41748046875,
+      "std": 1.4713862939599058,
+      "unit": "ms"
+    },
+    "prefill_512": {
+      "max": 120.186303999958,
+      "mean": 117.79541299997618,
+      "median": 116.94562699995004,
+      "min": 116.25704799996583,
+      "n": 5,
+      "peak_allocated_MiB": 3118.53076171875,
+      "std": 1.6379370192092606,
+      "unit": "ms"
+    },
+    "reps": 5,
+    "unit": "ms",
+    "warmup": 2
+  },
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-26T06:02:47Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "magnitude_0.50_executed_dense": {
+    "decode_64_after_512": {
+      "max": 2336.89239499995,
+      "mean": 2292.502767400015,
+      "median": 2288.202783000088,
+      "min": 2264.8056060000954,
+      "n": 5,
+      "note": "decode loop only; prefill excluded",
+      "peak_allocated_MiB": 3126.876953125,
+      "per_token_ms": 35.82035574062523,
+      "std": 28.685136343640885,
+      "unit": "ms"
+    },
+    "executed_as": "dense FP16 (torch SDPA)",
+    "prefill_2048": {
+      "max": 781.8707459999814,
+      "mean": 779.3411407999884,
+      "median": 781.4106549999451,
+      "min": 775.2956069999755,
+      "n": 5,
+      "peak_allocated_MiB": 3610.42138671875,
+      "std": 3.2162980385382314,
+      "unit": "ms"
+    },
+    "prefill_512": {
+      "max": 122.90882100001,
+      "mean": 121.849793399997,
+      "median": 122.0022009999866,
+      "min": 120.39783199998055,
+      "n": 5,
+      "peak_allocated_MiB": 3118.53466796875,
+      "std": 0.9202578186763448,
+      "unit": "ms"
+    },
+    "reps": 5,
+    "unit": "ms",
+    "warmup": 2
+  }
+}

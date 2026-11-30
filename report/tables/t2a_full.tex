@@ -1,0 +1,62 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2A, every supported condition ($B{=}2$, $H{=}4$, $d{=}64$, causal; T4; median of 10 timed repetitions after warm-up). Errors are max-abs differences of the output and gradients from the FP32 dense reference (computed up to $L{=}4096$). \texttt{sdpa\_efficient} equals \texttt{SDPA default} (same dispatched kernel); \texttt{sdpa\_flash} and \texttt{sdpa\_cudnn} are unsupported at every shape. Source: \texttt{results/task2a/bench.jsonl}.}
+\label{tab:a_t2afull}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllrrrrrrrrr}
+\toprule
+dtype & $L$ & method & F ms & F+B ms & F MiB & F+B MiB & F+B resv. & err out & err $dQ$ & err $dK$ & err $dV$ \\
+\midrule
+FP32 & 256 & dense & 0.62 & 1.83 & 26 & 33 & 48 & 0.0e+00 & 0.0e+00 & 0.0e+00 & 0.0e+00 \\
+FP32 & 256 & tiled (block 128) & 3.07 & 5.47 & 23 & 26 & 50 & 5.4e-07 & 1.1e-06 & 1.7e-06 & 2.6e-06 \\
+FP32 & 256 & SDPA default & 0.16 & 0.66 & 21 & 23 & 48 & 6.6e-07 & 1.1e-06 & 2.1e-06 & 2.9e-06 \\
+\addlinespace[1pt]
+FP32 & 512 & dense & 1.09 & 2.92 & 49 & 75 & 94 & 0.0e+00 & 0.0e+00 & 0.0e+00 & 0.0e+00 \\
+FP32 & 512 & tiled (block 128) & 7.23 & 13.57 & 28 & 32 & 56 & 6.6e-07 & 1.4e-06 & 3.1e-06 & 3.8e-06 \\
+FP32 & 512 & SDPA default & 0.45 & 1.63 & 25 & 31 & 56 & 7.7e-07 & 1.4e-06 & 2.9e-06 & 4.5e-06 \\
+\addlinespace[1pt]
+FP32 & 1024 & dense & 3.29 & 8.77 & 129 & 229 & 236 & 0.0e+00 & 0.0e+00 & 0.0e+00 & 0.0e+00 \\
+FP32 & 1024 & tiled (block 128) & 22.06 & 40.27 & 37 & 44 & 64 & 5.7e-07 & 1.7e-06 & 5.5e-06 & 6.0e-06 \\
+FP32 & 1024 & SDPA default & 0.94 & 3.97 & 34 & 44 & 62 & 5.7e-07 & 1.7e-06 & 5.7e-06 & 6.2e-06 \\
+\addlinespace[1pt]
+FP32 & 2048 & dense & 11.30 & 27.25 & 436 & 828 & 938 & 0.0e+00 & 0.0e+00 & 0.0e+00 & 0.0e+00 \\
+FP32 & 2048 & tiled (block 128) & 72.28 & 138.27 & 55 & 68 & 172 & 7.2e-07 & 1.1e-06 & 6.2e-06 & 1.2e-05 \\
+FP32 & 2048 & SDPA default & 2.77 & 11.15 & 52 & 72 & 170 & 7.7e-07 & 1.1e-06 & 7.4e-06 & 1.1e-05 \\
+\addlinespace[1pt]
+FP32 & 4096 & dense & 40.46 & 107.04 & 1,632 & 3,184 & 3,646 & 0.0e+00 & 0.0e+00 & 0.0e+00 & 0.0e+00 \\
+FP32 & 4096 & tiled (block 128) & 263.60 & 493.08 & 91 & 116 & 578 & 7.7e-07 & 1.4e-06 & 1.0e-05 & 1.3e-05 \\
+FP32 & 4096 & SDPA default & 9.94 & 26.21 & 88 & 129 & 574 & 7.9e-07 & 1.4e-06 & 1.0e-05 & 1.2e-05 \\
+\addlinespace[1pt]
+FP32 & 8192 & dense & 170.29 & 463.24 & 6,289 & 12,465 & 14,442 & -- & -- & -- & -- \\
+FP32 & 8192 & tiled (block 128) & 984.92 & 1,883.30 & 99 & 148 & 174 & -- & -- & -- & -- \\
+FP32 & 8192 & SDPA default & 29.71 & 104.22 & 96 & 177 & 220 & -- & -- & -- & -- \\
+\addlinespace[1pt]
+FP16 & 256 & dense & 0.63 & 1.70 & 25 & 32 & 48 & 1.1e-03 & 1.6e-03 & 1.4e-03 & 1.8e-03 \\
+FP16 & 256 & tiled (block 128) & 2.87 & 6.02 & 22 & 26 & 52 & 9.1e-04 & 1.4e-03 & 1.2e-03 & 9.7e-04 \\
+FP16 & 256 & SDPA default & 0.08 & 0.41 & 20 & 21 & 46 & 9.1e-04 & 2.3e-03 & 2.0e-03 & 1.6e-03 \\
+\addlinespace[1pt]
+FP16 & 512 & dense & 0.92 & 2.22 & 47 & 72 & 88 & 1.3e-03 & 2.9e-03 & 1.6e-03 & 2.1e-03 \\
+FP16 & 512 & tiled (block 128) & 7.98 & 14.76 & 25 & 32 & 56 & 9.5e-04 & 1.0e-03 & 1.1e-03 & 1.8e-03 \\
+FP16 & 512 & SDPA default & 0.16 & 0.61 & 23 & 27 & 50 & 9.5e-04 & 1.1e-03 & 1.3e-03 & 1.8e-03 \\
+\addlinespace[1pt]
+FP16 & 1024 & dense & 2.92 & 7.20 & 125 & 223 & 272 & 1.6e-03 & 1.6e-03 & 1.8e-03 & 2.1e-03 \\
+FP16 & 1024 & tiled (block 128) & 23.60 & 43.60 & 32 & 44 & 54 & 8.7e-04 & 1.3e-03 & 1.2e-03 & 1.8e-03 \\
+FP16 & 1024 & SDPA default & 0.27 & 1.10 & 29 & 35 & 50 & 1.1e-03 & 1.3e-03 & 1.7e-03 & 2.1e-03 \\
+\addlinespace[1pt]
+FP16 & 2048 & dense & 10.15 & 25.75 & 428 & 816 & 1,022 & 1.6e-03 & 1.1e-03 & 1.3e-03 & 2.1e-03 \\
+FP16 & 2048 & tiled (block 128) & 80.33 & 148.36 & 45 & 68 & 194 & 9.0e-04 & 8.5e-04 & 1.1e-03 & 1.8e-03 \\
+FP16 & 2048 & SDPA default & 0.65 & 2.88 & 42 & 54 & 190 & 9.0e-04 & 1.3e-03 & 1.3e-03 & 2.1e-03 \\
+\addlinespace[1pt]
+FP16 & 4096 & dense & 39.77 & 101.47 & 1,616 & 3,160 & 3,902 & 1.6e-03 & 1.3e-03 & 1.8e-03 & 1.4e-03 \\
+FP16 & 4096 & tiled (block 128) & 283.26 & 540.93 & 71 & 116 & 578 & 9.2e-04 & 8.3e-04 & 9.2e-04 & 1.4e-03 \\
+FP16 & 4096 & SDPA default & 1.86 & 8.05 & 68 & 93 & 574 & 9.2e-04 & 1.9e-03 & 1.8e-03 & 1.4e-03 \\
+\addlinespace[1pt]
+FP16 & 8192 & dense & 157.91 & 403.75 & 6,257 & 12,417 & 14,398 & -- & -- & -- & -- \\
+FP16 & 8192 & tiled (block 128) & 1,083.67 & 2,063.67 & 59 & 148 & 170 & -- & -- & -- & -- \\
+FP16 & 8192 & SDPA default & 6.64 & 26.58 & 56 & 105 & 140 & -- & -- & -- & -- \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

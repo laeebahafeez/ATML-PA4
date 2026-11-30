@@ -1,0 +1,30 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1 per-projection relative calibration output error $\operatorname{tr}(\Delta W G \Delta W^\top)/\operatorname{tr}(W G W^\top)$ on the 128 calibration sequences (median over 28 blocks), and the mean Jaccard overlap of the magnitude and Wanda masks. Source: \texttt{results/task1/*/projections.jsonl}.}
+\label{tab:a_t1proj}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Condition / statistic & q & k & v & o & gate & up & down & median & max \\
+\midrule
+P1 magnitude 50\% & 0.0807 & 0.0428 & 0.0702 & 0.0797 & 0.0330 & 0.0906 & 0.0560 & 0.0633 & 0.152 \\
+P2 wanda 50\% & 0.0217 & 0.0128 & 0.0302 & 0.0376 & 0.0156 & 0.0466 & 0.0433 & 0.0259 & 0.066 \\
+P3 nonuniform 50\% & 0.0237 & 0.0129 & 0.0308 & 0.0383 & 0.0155 & 0.0463 & 0.0423 & 0.0264 & 0.077 \\
+Wanda 2:4 & 0.0416 & 0.0263 & 0.0629 & 0.0800 & 0.0346 & 0.0964 & 0.0687 & 0.0527 & 0.148 \\
+P1 magnitude 75\% & 0.2188 & 0.1764 & 0.2497 & 0.3304 & 0.2100 & 0.2610 & 0.2354 & 0.2322 & 0.639 \\
+P2 wanda 75\% & 0.0460 & 0.0400 & 0.1405 & 0.1749 & 0.0970 & 0.1944 & 0.0965 & 0.1045 & 0.336 \\
+P3 nonuniform 75\% & 0.0825 & 0.0630 & 0.1451 & 0.1144 & 0.0829 & 0.1994 & 0.0962 & 0.1068 & 0.392 \\
+Q1 rtn INT4 & 0.0099 & 0.0060 & 0.0145 & 0.0129 & 0.0043 & 0.0133 & 0.0101 & 0.0104 & 0.027 \\
+Q2 awq INT4 & 0.0059 & 0.0042 & 0.0088 & 0.0101 & 0.0034 & 0.0092 & 0.0095 & 0.0073 & 0.016 \\
+Q3 $\le$INT4 budget & 0.0075 & 0.0000 & 0.0072 & 0.0045 & 0.0036 & 0.0097 & 0.0096 & 0.0067 & 0.059 \\
+Q1 rtn INT3 & 0.0440 & 0.0284 & 0.0539 & 0.0585 & 0.0196 & 0.0585 & 0.0454 & 0.0451 & 0.096 \\
+Q2 awq INT3 & 0.0269 & 0.0190 & 0.0389 & 0.0466 & 0.0154 & 0.0419 & 0.0434 & 0.0329 & 0.073 \\
+Q3 $\le$INT3 budget & 0.0338 & 0.0049 & 0.0086 & 0.0234 & 0.0162 & 0.0422 & 0.0434 & 0.0215 & 0.253 \\
+Jaccard(mag., Wanda) 25\% & 0.762 & 0.780 & 0.761 & 0.718 & 0.881 & 0.864 & 0.790 &  &  \\
+Jaccard(mag., Wanda) 50\% & 0.796 & 0.806 & 0.805 & 0.765 & 0.890 & 0.881 & 0.811 &  &  \\
+Jaccard(mag., Wanda) 75\% & 0.827 & 0.828 & 0.838 & 0.832 & 0.864 & 0.864 & 0.817 &  &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

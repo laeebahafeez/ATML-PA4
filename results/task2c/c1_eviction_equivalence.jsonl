@@ -1,0 +1,6 @@
+{"L": 2633, "argmax_agree": 1.0, "id": "KV-2048-start-0-00", "kept": 1343, "max_abs_diff": 0.11328125}
+{"L": 2641, "argmax_agree": 1.0, "id": "KV-2048-start-0-01", "kept": 1349, "max_abs_diff": 0.095458984375}
+{"L": 2641, "argmax_agree": 1.0, "id": "KV-2048-start-0-02", "kept": 1349, "max_abs_diff": 0.093994140625}
+{"L": 2644, "argmax_agree": 1.0, "id": "KV-2048-start-0-03", "kept": 1350, "max_abs_diff": 0.09375}
+{"L": 2643, "argmax_agree": 1.0, "id": "KV-2048-start-0-04", "kept": 1350, "max_abs_diff": 0.109375}
+{"L": 2644, "argmax_agree": 1.0, "id": "KV-2048-start-0-05", "kept": 1350, "max_abs_diff": 0.08203125}

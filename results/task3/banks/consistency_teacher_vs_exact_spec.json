@@ -1,0 +1,35 @@
+{
+  "eos_before_cap": {
+    "ci95": [
+      -5.0,
+      6.666666666666667
+    ],
+    "diff": 0.8333333333333334,
+    "n": 120,
+    "n_boot": 10000,
+    "unit": "percentage points"
+  },
+  "mean_target_logprob": {
+    "ci95": [
+      -0.16954896073959957,
+      0.01941774663670607
+    ],
+    "diff": -0.06965093699838386,
+    "n": 120,
+    "n_boot": 10000,
+    "unit": "raw"
+  },
+  "n_prompts": 120,
+  "note": "diff = exact-spec bank minus teacher bank; same prompts and sampling settings; CIs should cover 0",
+  "seconds": 17.197266279999894,
+  "source_length": {
+    "ci95": [
+      -2.066666666666667,
+      8.258333333333333
+    ],
+    "diff": 2.7,
+    "n": 120,
+    "n_boot": 10000,
+    "unit": "raw"
+  }
+}

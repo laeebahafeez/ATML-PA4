@@ -1,0 +1,26 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2A correctness checks at $L{=}512$ on CPU and GPU: change of earlier outputs after perturbing future keys/values (causality), output/$dQ$ error against FP32, the same under extreme scores (inputs scaled by 12 in FP32 or 6 in FP16; largest $|s_{ij}|$ in brackets), and a fully masked row. Source: \texttt{results/task2a/correctness.jsonl}.}
+\label{tab:a_t2acorr}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllllll}
+\toprule
+device & dtype & method & check & err out/$dQ$ & extreme out/$dQ$ & scale (max score) \\
+\midrule
+cpu & FP32 & dense & causality $\Delta$=0e+00 & 0.0e+00 / 0.0e+00 & 8.5e-05 / 6.4e-04 & 12 (745) \\
+cpu & FP32 & tiled (block 64) & causality $\Delta$=0e+00 & 3.6e-07 / 1.1e-06 & 8.5e-05 / 6.6e-04 & 12 (745) \\
+cpu & FP32 & sdpa & causality $\Delta$=0e+00 & 4.8e-07 / 9.4e-07 & 8.5e-05 / 6.5e-04 & 12 (745) \\
+cpu & FP32 & dense & all-masked row & -- & finite & -- \\
+cuda & FP32 & dense & causality $\Delta$=0e+00 & 0.0e+00 / 0.0e+00 & 8.5e-05 / 6.4e-04 & 12 (745) \\
+cuda & FP32 & tiled (block 64) & causality $\Delta$=0e+00 & 4.8e-07 / 8.0e-07 & 8.5e-05 / 6.5e-04 & 12 (745) \\
+cuda & FP32 & sdpa & causality $\Delta$=0e+00 & 5.1e-07 / 9.8e-07 & 9.5e-05 / 6.9e-04 & 12 (745) \\
+cuda & FP32 & dense & all-masked row & -- & finite & -- \\
+cuda & FP16 & dense & causality $\Delta$=0e+00 & 1.5e-03 / 1.3e-03 & 6.1e-02 / 2.9e-01 & 6 (186) \\
+cuda & FP16 & tiled (block 64) & causality $\Delta$=0e+00 & 8.8e-04 / 1.2e-03 & 9.7e-04 / 1.0e-02 & 6 (186) \\
+cuda & FP16 & sdpa & causality $\Delta$=0e+00 & 8.8e-04 / 1.2e-03 & 1.1e-03 / 1.0e-02 & 6 (186) \\
+cuda & FP16 & dense & all-masked row & -- & finite & -- \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

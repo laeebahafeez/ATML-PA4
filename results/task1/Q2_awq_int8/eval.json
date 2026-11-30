@@ -1,0 +1,39 @@
+{
+  "bits": 8,
+  "c4": {
+    "N_scored": 50000,
+    "mean_nll": 2.706001533355713,
+    "ppl": 14.969301440114217
+  },
+  "calibration_seconds": 130.06573630399998,
+  "condition": "Q2_awq_int8",
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-26T07:33:35Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "eval_seconds": 54.47562234899942,
+  "group_size": 128,
+  "hellaswag": {
+    "acc": 0.46484375,
+    "acc_norm": 0.5859375,
+    "n": 512,
+    "subset": "diagnostic_first_512"
+  },
+  "method": "awq",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "storage_bytes": 1807940608,
+  "wikitext2": {
+    "N_scored": 50000,
+    "mean_nll": 2.7802401460266113,
+    "ppl": 16.122892331691176
+  }
+}

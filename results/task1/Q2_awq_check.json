@@ -1,0 +1,7 @@
+{
+  "argmax_agreement": 0.9970703125,
+  "max_abs_logit_diff": 0.1962890625,
+  "mean_abs_logit_diff": 0.0048422133550047874,
+  "note": "differences come only from FP16 storage of rescaled weights/norms",
+  "ref_logit_abs_mean": 2.739586591720581
+}

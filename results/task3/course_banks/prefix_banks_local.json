@@ -1,0 +1,22 @@
+{
+  "cap": 192,
+  "env": {
+    "compute_capability": "7.5",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "cudnn": 92700,
+    "gpu": "Tesla T4",
+    "gpu_mem_gb": 14.56,
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.16",
+    "time_utc": "2026-11-27T08:14:09Z",
+    "torch": "2.11.0+cu130",
+    "transformers": "4.57.1"
+  },
+  "note": "Teacher and original-draft banks (course definitions: same 120 prompts, seeds 6304 + 10007 j\n(+123 for the draft), 192-token cap, same position rule and schema) generated with our exact\ntemperature-1 sampler. The course's setup_data.py --prefix-banks cannot run under the pinned\ntransformers==4.57.1 (generate() rejects its generator= argument), so it produces no file.",
+  "rows": 7037,
+  "seconds": {
+    "original_draft": 444.369665745,
+    "teacher": 481.64665841199997
+  }
+}

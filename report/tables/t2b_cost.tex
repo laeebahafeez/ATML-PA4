@@ -1,0 +1,18 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2B theoretical versus measured cost. Pairs/head and positions/query at $T{=}256$ (causal); state is the per-layer FP32 KV cache (or linear state) per sequence at $T{=}256$ and $T{=}8192$. Training: mean wall time and peak memory over three seeds (4{,}500 updates, batch 32). Inference: peak allocated MiB of a forward-only pass with fixed random embeddings at $B{=}8$, $H{=}4$, $d{=}32$ for $T\in\{256,1024,4096,8192\}$. The recurrent linear decode step keeps 132\,KiB per layer for $B{=}8$ at every $T$. Source: \texttt{theory\_T256.jsonl}, \texttt{infer\_sweep.jsonl}, \texttt{test\_summary.json}.}
+\label{tab:a_t2bcost}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrll}
+\toprule
+Attention & pairs/head & pos./query & KiB @256 & KiB @8192 & train s & train MiB & infer MiB (256/1k/4k/8k) & implementation \\
+\midrule
+dense & 32,896 & 128.5 & 256.0 & 8,192.0 & 65 & 960 & 4 / 27 / 84 / 184 & SDPA is\_causal \\
+window & 14,368 & 56.1 & 64.0 & 64.0 & 73 & 960 & 5 / 44 / 356 / 1272 & SDPA + dense bool mask \\
+localdil & 11,344 & 44.3 & 158.5 & 158.5 & 75 & 960 & 5 / 47 / 404 / 1464 & SDPA + dense per-head bool mask \\
+linear & 0 & 0.0 & 16.5 & 16.5 & 184 & 3904 & 77 / 287 / 1124 / 2264 & parallel prefix-sum (materializes B*H*T*d*d) \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

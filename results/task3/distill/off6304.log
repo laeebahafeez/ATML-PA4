@@ -1,0 +1,35 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795724604.203671     223 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+teacher collection: 50 responses, used={'math': 1650, 'short': 551}
+teacher collection: 100 responses, used={'math': 3538, 'short': 1151}
+teacher collection: 150 responses, used={'math': 5279, 'short': 1744}
+teacher collection: 200 responses, used={'math': 7004, 'short': 2337}
+teacher collection: 250 responses, used={'math': 8815, 'short': 2877}
+teacher collection: 300 responses, used={'math': 10847, 'short': 3566}
+teacher collection: 350 responses, used={'math': 12761, 'short': 4205}
+teacher collection: 400 responses, used={'math': 17790, 'short': 5943}
+teacher collection: 450 responses, used={'math': 27013, 'short': 9006}
+{
+ "method": "off",
+ "seed": 6304,
+ "updates": 157,
+ "teacher_scored_tokens": {
+  "math": 30000,
+  "short": 10000
+ },
+ "presentations": 829,
+ "skipped_updates": 1,
+ "times_s": {
+  "student_rollout_s": 0.0,
+  "teacher_scoring_s": 41.02782821199344,
+  "student_fwd_bwd_s": 140.53503275202002,
+  "optimizer_s": 3.392403667002327,
+  "train_total_s": 188.19568469700062,
+  "teacher_collection_s": 1417.5793012699996
+ },
+ "peak_allocated_MiB": 5442.77490234375,
+ "lora_params": 1081344,
+ "total_params_incl_lora": 495114112,
+ "backbone_params": 494032768
+}

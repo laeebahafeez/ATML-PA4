@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 paired bootstrap over the 120 prompts (10{,}000 resamples): change in accepted/examined proposals (points) and in per-prompt throughput ratio. Source: \texttt{results/task3/summary.json}.}
+\label{tab:a_t3pairs}
+\scriptsize
+\begin{tabular}{lrrlrl}
+\toprule
+Comparison & $\gamma$ & $\Delta$acceptance & 95\% CI & $\Delta$ratio & 95\% CI \\
+\midrule
+off-6304 $-$ original & 2 & +1.17 & {\scriptsize[$-$0.43, 2.70]} & +0.0135 & {\scriptsize[0.0020, 0.0254]} \\
+off-6305 $-$ original & 2 & +2.28 & {\scriptsize[0.93, 3.66]} & +0.0113 & {\scriptsize[$-$0.0003, 0.0224]} \\
+on-6304 $-$ original & 2 & +1.11 & {\scriptsize[$-$0.24, 2.50]} & +0.0037 & {\scriptsize[$-$0.0069, 0.0144]} \\
+on-6305 $-$ original & 2 & +1.31 & {\scriptsize[$-$0.25, 2.85]} & +0.0090 & {\scriptsize[$-$0.0037, 0.0235]} \\
+on-6304 $-$ off-6304 & 2 & $-$0.07 & {\scriptsize[$-$1.22, 1.29]} & $-$0.0098 & {\scriptsize[$-$0.0194, $-$0.0007]} \\
+on-6305 $-$ off-6305 & 2 & $-$0.96 & {\scriptsize[$-$2.03, 0.09]} & $-$0.0023 & {\scriptsize[$-$0.0142, 0.0115]} \\
+off-6304 $-$ original & 4 & +1.11 & {\scriptsize[$-$0.56, 2.71]} & +0.0196 & {\scriptsize[0.0033, 0.0365]} \\
+off-6305 $-$ original & 4 & +2.50 & {\scriptsize[0.90, 4.18]} & +0.0169 & {\scriptsize[$-$0.0005, 0.0357]} \\
+on-6304 $-$ original & 4 & +1.45 & {\scriptsize[$-$0.18, 3.15]} & +0.0095 & {\scriptsize[$-$0.0083, 0.0281]} \\
+on-6305 $-$ original & 4 & +1.60 & {\scriptsize[$-$0.18, 3.47]} & +0.0132 & {\scriptsize[$-$0.0082, 0.0371]} \\
+on-6304 $-$ off-6304 & 4 & +0.34 & {\scriptsize[$-$0.98, 1.81]} & $-$0.0102 & {\scriptsize[$-$0.0238, 0.0032]} \\
+on-6305 $-$ off-6305 & 4 & $-$0.89 & {\scriptsize[$-$1.94, 0.09]} & $-$0.0037 & {\scriptsize[$-$0.0194, 0.0123]} \\
+\bottomrule
+\end{tabular}
+\end{table}

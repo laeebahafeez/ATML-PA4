@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1 P3 candidate allocations and their C4-development perplexity (separate 32-sequence manifest, 16{,}352 scored tokens); bold = selected (lowest among nonuniform candidates), fixed before any test evaluation. Source: \texttt{results/task1/sensitivity/p3\_selection\_*.jsonl}.}
+\label{tab:a_t1p3}
+\scriptsize
+\begin{tabular}{lrr}
+\toprule
+Rule, sensitivity & dev PPL @50\% & dev PPL @75\% \\
+\midrule
+uniform & 17.10 & 1,110.32 \\
+linear, owl, $\lambda{=}0.04$ & 16.92 & 1,067.55 \\
+linear, loss, $\lambda{=}0.04$ & 16.97 & 968.76 \\
+linear, owl, $\lambda{=}0.08$ & 16.83 & 649.99 \\
+linear, loss, $\lambda{=}0.08$ & 16.93 & 550.09 \\
+linear, owl, $\lambda{=}0.12$ & 16.80 & 372.68 \\
+linear, loss, $\lambda{=}0.12$ & 16.92 & 326.47 \\
+linear, owl, $\lambda{=}0.16$ & \textbf{16.80} & 252.08 \\
+linear, loss, $\lambda{=}0.16$ & 16.92 & 231.20 \\
+linear, owl, $\lambda{=}0.2$ & 16.85 & 246.56 \\
+linear, loss, $\lambda{=}0.2$ & 16.97 & 199.10 \\
+knapsack, loss & 18.37 & \textbf{166.33} \\
+\bottomrule
+\end{tabular}
+\end{table}

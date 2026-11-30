@@ -1,0 +1,7 @@
+# Install torch for your CUDA runtime first (Colab ships one). Versions below are pinned by the manual.
+transformers==4.57.1
+huggingface_hub==0.36.2
+datasets>=3,<5
+pytest
+matplotlib
+pandas

@@ -1,0 +1,32 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1, every condition (Qwen2.5-1.5B base). Perplexity on $N{=}50{,}000$ scored tokens per suite (WikiText-2 test, C4 validation; 512-token windows, first token of each document excluded); $\Delta$ is the change from FP16. HellaSwag (validation, zero-shot, four endings scored by conditional log-likelihood; acc\_norm divides by ending character length) on all 2{,}000 IDs or the first 512; $\Delta$ acc\_norm in points against FP16 on the same items. Budget: nonzero fraction of eligible weights (pruning) or effective bits per eligible weight including scale/zero metadata (quantization). Storage: packed bytes including all metadata and the 233.5M FP16 non-eligible parameters (tied embedding counted once). Source: \texttt{results/task1/*/eval.json}, \texttt{storage.json}.}
+\label{tab:a_t1full}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llrrrrrrrrrrr}
+\toprule
+Condition & Budget & MiB & WT2 NLL & WT2 PPL & $\Delta$ & C4 NLL & C4 PPL & $\Delta$ & HS $n$ & acc & acc\_n & $\Delta$ acc\_n \\
+\midrule
+FP16 baseline & dense & 2,944 & 2.7793 & 16.11 & -- & 2.7055 & 14.96 & -- & 2000 & 50.5 & 69.5 & -- \\
+P1 magnitude 25\% & 0.7500 nz & 2,476 & 3.0602 & 21.33 & +5.22 & 2.8896 & 17.99 & +3.02 & 512 & 45.1 & 59.6 & +0.6 \\
+P1 magnitude 50\% & 0.5000 nz & 1,851 & 4.8504 & 127.79 & +111.69 & 4.6294 & 102.45 & +87.49 & 2000 & 32.5 & 40.2 & $-$29.2 \\
+P1 magnitude 75\% & 0.2500 nz & 1,226 & 14.2789 & 1.59e6 & +1,589,499.67 & 14.0128 & 1.22e6 & +1,218,083.07 & 512 & 28.3 & 28.7 & $-$30.3 \\
+P2 wanda 25\% & 0.7500 nz & 2,476 & 2.8059 & 16.54 & +0.43 & 2.7333 & 15.38 & +0.42 & 512 & 46.5 & 60.4 & +1.4 \\
+P2 wanda 50\% & 0.5000 nz & 1,851 & 3.2363 & 25.44 & +9.33 & 3.0504 & 21.12 & +6.16 & 2000 & 42.5 & 58.0 & $-$11.5 \\
+P2 wanda 75\% & 0.2500 nz & 1,226 & 7.7479 & 2,316.75 & +2,300.64 & 7.1785 & 1,310.89 & +1,295.93 & 512 & 28.3 & 30.1 & $-$28.9 \\
+P3 nonuniform 50\% & 0.5000 nz & 1,851 & 3.2034 & 24.62 & +8.51 & 3.0263 & 20.62 & +5.66 & 2000 & 42.0 & 57.1 & $-$12.3 \\
+P3 nonuniform 75\% & 0.2500 nz & 1,226 & 5.4516 & 233.12 & +217.01 & 5.1914 & 179.71 & +164.75 & 512 & 29.9 & 37.5 & $-$21.5 \\
+Wanda 2:4 & 0.5000 nz & 1,851 & 4.2006 & 66.73 & +50.62 & 3.9323 & 51.02 & +36.06 & 512 & 35.2 & 43.6 & $-$15.4 \\
+Q1 rtn INT8 & 8.188 b/w & 1,724 & 2.7779 & 16.08 & $-$0.02 & 2.7059 & 14.97 & +0.01 & 512 & 46.3 & 59.0 & +0.0 \\
+Q1 rtn INT4 & 4.188 b/w & 1,099 & 2.9389 & 18.90 & +2.79 & 2.8171 & 16.73 & +1.77 & 2000 & 49.0 & 66.9 & $-$2.6 \\
+Q1 rtn INT3 & 3.188 b/w & 943 & 3.7023 & 40.54 & +24.43 & 3.4200 & 30.57 & +15.61 & 2000 & 40.7 & 56.1 & $-$13.4 \\
+Q2 awq INT8 & 8.188 b/w & 1,724 & 2.7802 & 16.12 & +0.02 & 2.7060 & 14.97 & +0.01 & 512 & 46.5 & 58.6 & $-$0.4 \\
+Q2 awq INT4 & 4.188 b/w & 1,099 & 2.8751 & 17.73 & +1.62 & 2.7708 & 15.97 & +1.01 & 2000 & 49.1 & 67.5 & $-$2.0 \\
+Q2 awq INT3 & 3.188 b/w & 943 & 3.2423 & 25.59 & +9.49 & 3.0481 & 21.08 & +6.11 & 2000 & 44.7 & 61.5 & $-$8.0 \\
+Q3 $\le$INT4 budget & 4.188 b/w & 1,099 & 2.8885 & 17.97 & +1.86 & 2.7858 & 16.21 & +1.25 & 2000 & 48.6 & 67.7 & $-$1.8 \\
+Q3 $\le$INT3 budget & 3.188 b/w & 943 & 3.2534 & 25.88 & +9.77 & 3.0664 & 21.46 & +6.50 & 2000 & 43.1 & 58.3 & $-$11.2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

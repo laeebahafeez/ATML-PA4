@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~3 speculative decoding, further measurements (120 prompts $\times$ 2 repetitions per row). Draft passes per output token; EOS rate; mean per-request time (ms) in prefill, draft proposal passes, target verification, acceptance/residual sampling and cache rollback, plus host overhead not covered by the four timed parts; per-prompt throughput ratio (speculative / adjacent target-only tokens per second) by workload and by output length (1--16 and 33--64 tokens); peak allocated GPU memory (the student session held all five drafts in memory; the original-draft session held one). Source: \texttt{results/task3/summary.json}.}
+\label{tab:a_t3specx}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrrrrrrrr}
+\toprule
+Draft & $\gamma$ & draft/tok & EOS & prefill & draft & verify & accept & rollback & host & math & familiar & held-out & len 1--16 & len 33--64 & peak MiB \\
+\midrule
+off-6304 & 2 & 0.767 & 0.467 & 88.7 & 1,026 & 600 & 8.5 & 1.9 & 0.43 & 0.985 & 0.842 & 0.783 & 0.759 & 0.982 & 7,820 \\
+off-6304 & 4 & 1.036 & 0.471 & 88.4 & 1,371 & 410 & 6.9 & 2.3 & 0.40 & 0.897 & 0.802 & 0.762 & 0.767 & 0.893 & 7,820 \\
+off-6305 & 2 & 0.766 & 0.475 & 88.4 & 1,021 & 599 & 8.5 & 1.9 & 0.42 & 0.993 & 0.835 & 0.764 & 0.757 & 0.986 & 7,820 \\
+off-6305 & 4 & 1.048 & 0.458 & 88.1 & 1,411 & 423 & 7.1 & 2.5 & 0.40 & 0.887 & 0.809 & 0.764 & 0.775 & 0.878 & 7,820 \\
+on-6304 & 2 & 0.770 & 0.463 & 88.5 & 1,019 & 597 & 8.4 & 1.9 & 0.43 & 0.983 & 0.827 & 0.762 & 0.751 & 0.979 & 7,820 \\
+on-6304 & 4 & 1.055 & 0.454 & 88.5 & 1,430 & 428 & 7.2 & 2.5 & 0.40 & 0.890 & 0.794 & 0.743 & 0.745 & 0.878 & 7,820 \\
+on-6305 & 2 & 0.773 & 0.475 & 88.3 & 1,015 & 595 & 8.4 & 2.0 & 0.43 & 0.980 & 0.844 & 0.771 & 0.760 & 0.976 & 7,820 \\
+on-6305 & 4 & 1.052 & 0.471 & 88.5 & 1,392 & 419 & 7.0 & 2.5 & 0.40 & 0.888 & 0.808 & 0.750 & 0.757 & 0.878 & 7,820 \\
+original & 2 & 0.775 & 0.450 & 85.6 & 991 & 582 & 7.1 & 1.8 & 0.34 & 0.983 & 0.787 & 0.787 & 0.737 & 0.982 & 4,012 \\
+original & 4 & 1.062 & 0.458 & 84.2 & 1,367 & 413 & 6.2 & 2.3 & 0.31 & 0.904 & 0.698 & 0.774 & 0.732 & 0.883 & 4,012 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,27 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2C exact-match retrieval (\%, top) and reference-answer NLL (bottom) broken down by context length, evidence position and distractor count (60 prompts per length, 60 per position, 60 per distractor level). The last column is accuracy conditional on the FP16 reference being correct (it is correct on all 180). Source: \texttt{results/task2c/summary.json}.}
+\label{tab:a_t2cbreak}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Method & 2k & 4k & start & middle & end & 0 distr. & 2 & 8 & EM $|$ ref.\ ok \\
+\midrule
+FP16 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Sink+recent & 33.3 & 33.3 & 0.0 & 0.0 & 100.0 & 33.3 & 33.3 & 33.3 & 33.3 \\
+Question-aware & 97.8 & 98.9 & 100.0 & 95.0 & 100.0 & 100.0 & 98.3 & 96.7 & 98.3 \\
+INT4 token-wise & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 & 0.0 \\
+INT4 channel-K & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Hybrid FP16+INT2 & 98.9 & 100.0 & 100.0 & 98.3 & 100.0 & 100.0 & 100.0 & 98.3 & 99.4 \\
+\midrule
+FP16 NLL & 0.005 & 0.005 & 0.003 & 0.008 & 0.004 & 0.004 & 0.005 & 0.005 &  \\
+Sink+recent NLL & 9.135 & 9.191 & 13.850 & 13.638 & 0.001 & 8.635 & 8.618 & 10.236 &  \\
+Question-aware NLL & 0.052 & 0.024 & 0.004 & 0.107 & 0.003 & 0.004 & 0.027 & 0.083 &  \\
+INT4 token-wise NLL & 22.822 & 21.290 & 21.973 & 21.630 & 22.565 & 22.160 & 21.872 & 22.137 &  \\
+INT4 channel-K NLL & 0.009 & 0.007 & 0.006 & 0.012 & 0.006 & 0.008 & 0.007 & 0.009 &  \\
+Hybrid FP16+INT2 NLL & 0.031 & 0.010 & 0.003 & 0.047 & 0.011 & 0.003 & 0.014 & 0.044 &  \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

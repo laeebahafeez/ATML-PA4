@@ -1,0 +1,29 @@
+{
+  "args": {
+    "B": 8,
+    "H": 4,
+    "d": 32,
+    "device": "cuda",
+    "dtype": "float32",
+    "lengths": [
+      256,
+      1024,
+      4096,
+      8192
+    ],
+    "out": "results/task2b",
+    "reps": 10,
+    "warmup": 3
+  },
+  "compute_capability": "7.5",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "cudnn": 92700,
+  "gpu": "Tesla T4",
+  "gpu_mem_gb": 14.56,
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "python": "3.13.16",
+  "time_utc": "2026-11-26T07:11:27Z",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.57.1"
+}

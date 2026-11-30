@@ -1,0 +1,46 @@
+{
+  "eligible_params": 1310195712,
+  "n_eligible_matrices": 196,
+  "other_breakdown": {
+    "input_layernorm": 43008,
+    "k_proj": 7168,
+    "model.embed_tokens.weight": 233373696,
+    "model.norm.weight": 1536,
+    "post_attention_layernorm": 43008,
+    "q_proj": 43008,
+    "v_proj": 7168
+  },
+  "other_params": 233518592,
+  "shapes": {
+    "down_proj": [
+      1536,
+      8960
+    ],
+    "gate_proj": [
+      8960,
+      1536
+    ],
+    "k_proj": [
+      256,
+      1536
+    ],
+    "o_proj": [
+      1536,
+      1536
+    ],
+    "q_proj": [
+      1536,
+      1536
+    ],
+    "up_proj": [
+      8960,
+      1536
+    ],
+    "v_proj": [
+      256,
+      1536
+    ]
+  },
+  "tied_embeddings": true,
+  "total_params": 1543714304
+}

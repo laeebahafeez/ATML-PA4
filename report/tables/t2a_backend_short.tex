@@ -1,0 +1,24 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~2A SDPA backends on the T4 (sm\_75), checked with the PyTorch profiler: requested backend, whether it runs, and the kernel that was actually dispatched. The default request dispatches the memory-efficient kernel. Source: \texttt{results/task2a/backends.jsonl}.}
+\label{tab:a_t2aback}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llll}
+\toprule
+dtype & requested & runs & dispatched kernel \\
+\midrule
+FP32 & default & yes & memory-efficient (CUTLASS) \\
+FP32 & math & yes & math (unfused) \\
+FP32 & flash & no & none: no available kernel \\
+FP32 & efficient & yes & memory-efficient (CUTLASS) \\
+FP32 & cudnn & no & none: no available kernel \\
+FP16 & default & yes & memory-efficient (CUTLASS) \\
+FP16 & math & yes & math (unfused) \\
+FP16 & flash & no & none: no available kernel \\
+FP16 & efficient & yes & memory-efficient (CUTLASS) \\
+FP16 & cudnn & no & none: no available kernel \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}

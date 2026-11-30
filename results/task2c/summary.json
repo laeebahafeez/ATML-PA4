@@ -1,0 +1,445 @@
+{
+  "n_prompts": 180,
+  "paired_bootstrap_over_prompts": [
+    {
+      "a": "fp16",
+      "answer_nll": {
+        "ci95": [
+          8.167884054425794,
+          10.141784560229679
+        ],
+        "diff": 9.157965332950083,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "evict_recent",
+      "exact_match": {
+        "ci95": [
+          -73.33333333333333,
+          -59.44444444444444
+        ],
+        "diff": -66.66666666666666,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "fp16",
+      "answer_nll": {
+        "ci95": [
+          -0.00010037573034626095,
+          0.07868715334605642
+        ],
+        "diff": 0.032961424815019,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "evict_qaware",
+      "exact_match": {
+        "ci95": [
+          -3.888888888888889,
+          0.0
+        ],
+        "diff": -1.6666666666666667,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "fp16",
+      "answer_nll": {
+        "ci95": [
+          21.412703033240476,
+          22.74066478569382
+        ],
+        "diff": 22.05125385957856,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "int4_token",
+      "exact_match": {
+        "ci95": [
+          -100.0,
+          -100.0
+        ],
+        "diff": -100.0,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "fp16",
+      "answer_nll": {
+        "ci95": [
+          0.002000645139153979,
+          0.00466957210551805
+        ],
+        "diff": 0.003256868031732867,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "int4_kchan",
+      "exact_match": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "diff": 0.0,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "fp16",
+      "answer_nll": {
+        "ci95": [
+          0.0022728899859592072,
+          0.03834970180075792
+        ],
+        "diff": 0.015399887566632565,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "hybrid",
+      "exact_match": {
+        "ci95": [
+          -1.6666666666666667,
+          0.0
+        ],
+        "diff": -0.5555555555555556,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "evict_recent",
+      "answer_nll": {
+        "ci95": [
+          -10.102743377231631,
+          -8.14195442473036
+        ],
+        "diff": -9.125003908135064,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "evict_qaware",
+      "exact_match": {
+        "ci95": [
+          57.77777777777777,
+          72.22222222222221
+        ],
+        "diff": 65.0,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "int4_token",
+      "answer_nll": {
+        "ci95": [
+          -22.73798158021802,
+          -21.4084730977796
+        ],
+        "diff": -22.047996991546825,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "int4_kchan",
+      "exact_match": {
+        "ci95": [
+          100.0,
+          100.0
+        ],
+        "diff": 100.0,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "evict_qaware",
+      "answer_nll": {
+        "ci95": [
+          -0.04844513366217345,
+          0.005402770813563809
+        ],
+        "diff": -0.01756153724838643,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "hybrid",
+      "exact_match": {
+        "ci95": [
+          0.0,
+          2.7777777777777777
+        ],
+        "diff": 1.1111111111111112,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "int4_kchan",
+      "answer_nll": {
+        "ci95": [
+          -0.0011357891129268357,
+          0.0350200050005838
+        ],
+        "diff": 0.012143019534899697,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "hybrid",
+      "exact_match": {
+        "ci95": [
+          -1.6666666666666667,
+          0.0
+        ],
+        "diff": -0.5555555555555556,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    },
+    {
+      "a": "int4_kchan",
+      "answer_nll": {
+        "ci95": [
+          -0.0032914139891060284,
+          0.07535652634917925
+        ],
+        "diff": 0.02970455678328613,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "raw"
+      },
+      "b": "evict_qaware",
+      "exact_match": {
+        "ci95": [
+          -3.888888888888889,
+          0.0
+        ],
+        "diff": -1.6666666666666667,
+        "n": 180,
+        "n_boot": 10000,
+        "unit": "percentage points"
+      }
+    }
+  ],
+  "table": [
+    {
+      "answer_nll": 0.004959768342652953,
+      "bytes_le_budget": true,
+      "compress_ms": 0.0363909833494189,
+      "decode_ms_per_token": 45.98547540443886,
+      "em_distractors=0": 1.0,
+      "em_distractors=2": 1.0,
+      "em_distractors=8": 1.0,
+      "em_position=end": 1.0,
+      "em_position=middle": 1.0,
+      "em_position=start": 1.0,
+      "em_target_tokens=2048": 1.0,
+      "em_target_tokens=4096": 1.0,
+      "evidence_retained": null,
+      "exact_match": 1.0,
+      "exact_match_given_ref_correct": 1.0,
+      "fraction_of_fp16_bytes": 1.0,
+      "kl_first_token": 0.0,
+      "kl_teacher_forced_mean": 0.0,
+      "method": "fp16",
+      "n": 180,
+      "nll_distractors=0": 0.004135068526375107,
+      "nll_distractors=2": 0.005267458100085302,
+      "nll_distractors=8": 0.00547677840149845,
+      "nll_position=end": 0.003921266487062288,
+      "nll_position=middle": 0.007961882856519272,
+      "nll_position=start": 0.0029961556843772995,
+      "nll_target_tokens=2048": 0.005259544036299404,
+      "nll_target_tokens=4096": 0.004659992649006502,
+      "peak_allocated_MiB": 3340.7507432725693,
+      "scoring_ms": null,
+      "suffix_prefill_ms": 43.446887511087574
+    },
+    {
+      "answer_nll": 9.162925101292736,
+      "bytes_le_budget": true,
+      "compress_ms": 14.28890103330155,
+      "decode_ms_per_token": 39.07389418505439,
+      "em_distractors=0": 0.3333333333333333,
+      "em_distractors=2": 0.3333333333333333,
+      "em_distractors=8": 0.3333333333333333,
+      "em_position=end": 1.0,
+      "em_position=middle": 0.0,
+      "em_position=start": 0.0,
+      "em_target_tokens=2048": 0.3333333333333333,
+      "em_target_tokens=4096": 0.3333333333333333,
+      "evidence_retained": 0.3333333333333333,
+      "exact_match": 0.3333333333333333,
+      "exact_match_given_ref_correct": 0.3333333333333333,
+      "fraction_of_fp16_bytes": 0.28666190443821987,
+      "kl_first_token": 2.098151063467635,
+      "kl_teacher_forced_mean": 1.8298977400876335,
+      "method": "evict_recent",
+      "n": 180,
+      "nll_distractors=0": 8.634706113065446,
+      "nll_distractors=2": 8.618414683202355,
+      "nll_distractors=8": 10.235654507610404,
+      "nll_position=end": 0.0011233199813129129,
+      "nll_position=middle": 13.637951532999674,
+      "nll_position=start": 13.849700450897217,
+      "nll_target_tokens=2048": 9.134784600215749,
+      "nll_target_tokens=4096": 9.19106560236972,
+      "peak_allocated_MiB": 3329.811968315972,
+      "scoring_ms": null,
+      "suffix_prefill_ms": 38.80910678889349
+    },
+    {
+      "answer_nll": 0.03792119315767195,
+      "bytes_le_budget": true,
+      "compress_ms": 13.342445872209888,
+      "decode_ms_per_token": 38.92853129333061,
+      "em_distractors=0": 1.0,
+      "em_distractors=2": 0.9833333333333333,
+      "em_distractors=8": 0.9666666666666667,
+      "em_position=end": 1.0,
+      "em_position=middle": 0.95,
+      "em_position=start": 1.0,
+      "em_target_tokens=2048": 0.9777777777777777,
+      "em_target_tokens=4096": 0.9888888888888889,
+      "evidence_retained": 0.9362931313421873,
+      "exact_match": 0.9833333333333333,
+      "exact_match_given_ref_correct": 0.9833333333333333,
+      "fraction_of_fp16_bytes": 0.2868843239156507,
+      "kl_first_token": 0.0006198646839670295,
+      "kl_teacher_forced_mean": 0.006840334028824676,
+      "method": "evict_qaware",
+      "n": 180,
+      "nll_distractors=0": 0.004006464642588981,
+      "nll_distractors=2": 0.026547391313458017,
+      "nll_distractors=8": 0.08320972351696886,
+      "nll_position=end": 0.002839365417215352,
+      "nll_position=middle": 0.10740382702594313,
+      "nll_position=start": 0.0035203870298573746,
+      "nll_target_tokens=2048": 0.05157039948454541,
+      "nll_target_tokens=4096": 0.024271986830798495,
+      "peak_allocated_MiB": 3252.626207139757,
+      "scoring_ms": 80.66776633337314,
+      "suffix_prefill_ms": 38.87165923332658
+    },
+    {
+      "answer_nll": 22.05621362792121,
+      "bytes_le_budget": true,
+      "compress_ms": 83.15735773891599,
+      "decode_ms_per_token": 43.21764472118256,
+      "em_distractors=0": 0.0,
+      "em_distractors=2": 0.0,
+      "em_distractors=8": 0.0,
+      "em_position=end": 0.0,
+      "em_position=middle": 0.0,
+      "em_position=start": 0.0,
+      "em_target_tokens=2048": 0.0,
+      "em_target_tokens=4096": 0.0,
+      "evidence_retained": null,
+      "exact_match": 0.0,
+      "exact_match_given_ref_correct": 0.0,
+      "fraction_of_fp16_bytes": 0.2869479513549166,
+      "kl_first_token": 5.590766604741415,
+      "kl_teacher_forced_mean": 4.409350101153056,
+      "method": "int4_token",
+      "n": 180,
+      "nll_distractors=0": 22.159712314605713,
+      "nll_distractors=2": 21.872190888722738,
+      "nll_distractors=8": 22.136737680435182,
+      "nll_position=end": 22.56536628405253,
+      "nll_position=middle": 21.63046662012736,
+      "nll_position=start": 21.97280797958374,
+      "nll_target_tokens=2048": 22.822399944729277,
+      "nll_target_tokens=4096": 21.290027311113146,
+      "peak_allocated_MiB": 3384.095309787326,
+      "scoring_ms": null,
+      "suffix_prefill_ms": 41.65946715000044
+    },
+    {
+      "answer_nll": 0.00821663637438582,
+      "bytes_le_budget": true,
+      "compress_ms": 83.24533272219823,
+      "decode_ms_per_token": 46.005528478894526,
+      "em_distractors=0": 1.0,
+      "em_distractors=2": 1.0,
+      "em_distractors=8": 1.0,
+      "em_position=end": 1.0,
+      "em_position=middle": 1.0,
+      "em_position=start": 1.0,
+      "em_target_tokens=2048": 1.0,
+      "em_target_tokens=4096": 1.0,
+      "evidence_retained": null,
+      "exact_match": 1.0,
+      "exact_match_given_ref_correct": 1.0,
+      "fraction_of_fp16_bytes": 0.2869479513549166,
+      "kl_first_token": 0.0023646108298028897,
+      "kl_teacher_forced_mean": 0.00047430195691554723,
+      "method": "int4_kchan",
+      "n": 180,
+      "nll_distractors=0": 0.008422971637143443,
+      "nll_distractors=2": 0.006998398071057939,
+      "nll_distractors=8": 0.009228539414956079,
+      "nll_position=end": 0.006329780107868525,
+      "nll_position=middle": 0.012243091271375305,
+      "nll_position=start": 0.006077037743913631,
+      "nll_target_tokens=2048": 0.00898424648007171,
+      "nll_target_tokens=4096": 0.0074490262686999304,
+      "peak_allocated_MiB": 3461.3334282769097,
+      "scoring_ms": null,
+      "suffix_prefill_ms": 41.205473494468
+    },
+    {
+      "answer_nll": 0.02035965590928552,
+      "bytes_le_budget": true,
+      "compress_ms": 133.97338008333767,
+      "decode_ms_per_token": 46.02432148221245,
+      "em_distractors=0": 1.0,
+      "em_distractors=2": 1.0,
+      "em_distractors=8": 0.9833333333333333,
+      "em_position=end": 1.0,
+      "em_position=middle": 0.9833333333333333,
+      "em_position=start": 1.0,
+      "em_target_tokens=2048": 0.9888888888888889,
+      "em_target_tokens=4096": 1.0,
+      "evidence_retained": 0.8803724061158147,
+      "exact_match": 0.9944444444444445,
+      "exact_match_given_ref_correct": 0.9944444444444445,
+      "fraction_of_fp16_bytes": 0.278639944298495,
+      "kl_first_token": 0.0040045783452253795,
+      "kl_teacher_forced_mean": 0.0028517471031425617,
+      "method": "hybrid",
+      "n": 180,
+      "nll_distractors=0": 0.003485369121578212,
+      "nll_distractors=2": 0.013527063655298358,
+      "nll_distractors=8": 0.04406653495097999,
+      "nll_position=end": 0.011390629111944387,
+      "nll_position=middle": 0.04702010373972977,
+      "nll_position=start": 0.002668234876182396,
+      "nll_target_tokens=2048": 0.030993525782832876,
+      "nll_target_tokens=4096": 0.00972578603573816,
+      "peak_allocated_MiB": 3461.368337673611,
+      "scoring_ms": 80.66776633337314,
+      "suffix_prefill_ms": 39.98231192776984
+    }
+  ]
+}

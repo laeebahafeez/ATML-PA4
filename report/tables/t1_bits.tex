@@ -1,0 +1,19 @@
+\begin{table}[!htbp]
+\centering
+\caption{Task~1 Q3 bit allocation: mean bits per projection type over the 28 blocks and the histogram of the 196 units. Source: \texttt{q3\_choice\_*.json}, \texttt{awq\_scales.jsonl}.}
+\label{tab:a_t1bits}
+\scriptsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrrrl}
+\toprule
+Allocation & q & k & v & o & gate & up & down & histogram \\
+\midrule
+Q3 INT4 mean bits & 3.68 & 6.71 & 5.68 & 5.46 & 3.79 & 3.89 & 4.00 & 3b:30, 4b:122, 8b:44 \\
+Q3 INT3 mean bits & 2.75 & 4.04 & 4.25 & 3.29 & 2.79 & 3.04 & 3.11 & 2b:23, 3b:107, 4b:61, 8b:5 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+
+\smallskip
+\begin{minipage}{\linewidth}\scriptsize\raggedright AWQ INT4: mean chosen $\alpha$ attn\_in 0.35, o\_in 0.39, mlp\_in 0.34, down\_in 0.33; median calibration-error reduction over RTN per scale group 26\%; AWQ INT3: mean chosen $\alpha$ attn\_in 0.36, o\_in 0.39, mlp\_in 0.34, down\_in 0.34; median calibration-error reduction over RTN per scale group 24\%. Scale groups: \texttt{attn\_in} (q/k/v, folded into the input RMSNorm), \texttt{o\_in} (folded into \texttt{v} rows), \texttt{mlp\_in} (gate/up, folded into the post-attention RMSNorm), \texttt{down\_in} (folded into \texttt{up} rows).\end{minipage}
+\end{table}
